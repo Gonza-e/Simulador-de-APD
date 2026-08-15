@@ -184,10 +184,22 @@
       }
 
       if (pairs.length === 0) {
-        errors.push({
+        if (problems.length > 0) {
+          // Ya se reportó el problema puntual más arriba (paréntesis
+          // sin cerrar, etc.); no hace falta un segundo error genérico.
+          return;
+        }
+        // Estado deliberadamente vacío (p.ej. "7] scan" sin nada más):
+        // se acepta como un estado de detención con tipo asignado.
+        // Sirve para marcar un estado puramente de aceptación: nunca
+        // hay ninguna instrucción aplicable en él, así que si es un
+        // estado final y la pila está vacía al llegar, se acepta.
+        warnings.push({
           line: lineNum,
-          message: `El estado "${label}" (${type}) no tiene ningún par (símbolo,destino) válido.`,
+          message: `El estado "${label}" (${type}) no tiene transiciones: funciona como estado de ` +
+            `detención (se acepta si es un estado final y la pila está vacía al llegar a él).`,
         });
+        instructions.set(label, { label, type, transitions: [] });
         return;
       }
 
@@ -240,7 +252,7 @@
     const lines = [];
     pda.instructions.forEach((instr) => {
       const pairs = instr.transitions.map((t) => `(${t.symbol},${t.to})`).join(" ");
-      lines.push(`${instr.label}] ${instr.type} ${pairs}`);
+      lines.push(pairs ? `${instr.label}] ${instr.type} ${pairs}` : `${instr.label}] ${instr.type}`);
     });
     lines.push(`I = { ${Array.from(pda.initialStates).join(", ")} }`);
     lines.push(`F = { ${Array.from(pda.finalStates).join(", ")} }`);

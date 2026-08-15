@@ -204,6 +204,20 @@ check("El texto del programa refleja el símbolo nuevo", textArea.value.includes
 
 // -------------------------------------------------------------------
 // -------------------------------------------------------------------
+// -------------------------------------------------------------------
+section("Estado vacío escrito a mano en el editor de texto (end-to-end)");
+
+textArea.value = `1] scan (a,2) (b,7)\n2] write (a,1)\n7] scan\nI = {1}\nF = {7}`;
+app1.parseAndSync(textArea.value);
+check("No hay errores con un estado vacío ('7] scan')", messagesBox.querySelector(".pda-msg-error") === null);
+check("Sí se muestra la advertencia sobre el estado sin transiciones", messagesBox.querySelector(".pda-msg-warning") !== null);
+check("El grafo cargó el estado '7' (sin transiciones propias)", app1.graphEditor.cy.getElementById("7").length === 1);
+
+singleInput.value = "b";
+const emptyStateResult = app1.runSingleTestUI();
+check("El string 'b' se acepta (llega al estado vacío '7', que es final, con pila vacía)", emptyStateResult.accepted === true);
+
+// -------------------------------------------------------------------
 section("Botón 'Auto-ordenar' no revienta al clickearlo (usa runAutoLayout, no cy.layout directo)");
 
 let autoLayoutThrew = false;

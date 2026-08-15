@@ -3,7 +3,7 @@
  * EXACTOS del apunte de la materia, para asegurarnos de que la semántica
  * implementada coincide con la teoría antes de construir el resto de la app.
  */
-const { parseProgram } = require("../js/parser.js");
+const { parseProgram, serializeProgram } = require("../js/parser.js");
 const { simulate, pathTo } = require("../js/simulator.js");
 
 let passed = 0;
@@ -178,6 +178,82 @@ const badParsed = parseProgram(badProgram);
 check("Detecta paréntesis mal cerrado o similar sin crashear", badParsed.errors.length > 0);
 check("Detecta tipo de instrucción inválido ('salto')", badParsed.errors.some((e) => /desconocido/.test(e.message)));
 check("Detecta rótulo duplicado (estado 1 dos veces)", badParsed.errors.some((e) => /duplicado/.test(e.message)));
+
+// -------------------------------------------------------------------
+// Estados "vacíos": un tipo asignado pero sin ningún par (símbolo,destino),
+// para marcar un estado puramente de detención/aceptación (p.ej. "7] scan").
+// -------------------------------------------------------------------
+section("Estados vacíos (sólo de aceptación/detención)");
+
+const emptyStateProgram = `
+1] scan (a,2) (b,7)
+2] write (a,1)
+7] scan
+I = {1}
+F = {7}
+`;
+const emptyParsed = parseProgram(emptyStateProgram);
+check("Sin errores (un estado vacío no es un error)", emptyParsed.errors.length === 0, JSON.stringify(emptyParsed.errors));
+check(
+  "Se advierte (warning, no error) que el estado '7' no tiene transiciones",
+  emptyParsed.warnings.some((w) => /"7".*detención|detención.*"7"/.test(w.message) || /"7"/.test(w.message)),
+  JSON.stringify(emptyParsed.warnings)
+);
+check("El estado '7' quedó registrado con su tipo (scan)", emptyParsed.instructions.get("7").type === "scan");
+check("El estado '7' tiene un array de transiciones vacío", emptyParsed.instructions.get("7").transitions.length === 0);
+
+function runEmpty(str) {
+  return simulate(emptyParsed, str.split(""));
+}
+// 'b' lleva directo de 1 a 7 (write de F=vacía, pila queda vacía) -> acepta
+check("Acepta 'b' (1 --b--> 7, pila vacía, 7 es final)", runEmpty("b").accepted);
+// 'a' lleva a 2 (write, apila 'a') y ahí no hay más scan -> nunca llega a 7 con pila vacía
+check("Rechaza 'a' (queda en 2 con la pila no vacía, nunca llega a 7)", !runEmpty("a").accepted);
+// 'bx' intenta seguir leyendo desde el estado vacío '7', que no tiene
+// ninguna instrucción aplicable -> se detiene ahí, pero con input sin
+// consumir del todo -> rechaza.
+check("Rechaza 'bx' (en 7 no hay instrucción para seguir leyendo, pero sobra entrada)", !runEmpty("bx").accepted);
+
+// Debe funcionar igual con write y read, no sólo scan.
+const emptyWriteProgram = `
+1] scan (a,2)
+2] write
+I = {1}
+F = {2}
+`;
+const emptyWriteParsed = parseProgram(emptyWriteProgram);
+check("Estado vacío de tipo write: sin errores", emptyWriteParsed.errors.length === 0);
+check("Acepta 'a' (llega a 2, que es final, sin haber apilado nada)", simulate(emptyWriteParsed, ["a"]).accepted);
+
+const emptyReadProgram = `
+1] scan (a,2)
+2] read
+I = {1}
+F = {2}
+`;
+const emptyReadParsed = parseProgram(emptyReadProgram);
+check("Estado vacío de tipo read: sin errores", emptyReadParsed.errors.length === 0);
+check("Acepta 'a' (llega a 2, que es final)", simulate(emptyReadParsed, ["a"]).accepted);
+
+// Round-trip: serializar y volver a parsear debe conservar el estado vacío tal cual.
+const reserializedEmpty = serializeProgram(emptyParsed);
+check("El texto serializado incluye la línea del estado vacío sin espacio suelto", reserializedEmpty.includes("7] scan\n") || reserializedEmpty.endsWith("7] scan"));
+const reparsedEmpty = parseProgram(reserializedEmpty);
+check("El texto serializado se puede volver a parsear sin errores", reparsedEmpty.errors.length === 0);
+check("El comportamiento se conserva tras el round-trip (acepta 'b')", simulate(reparsedEmpty, ["b"]).accepted);
+
+// Una línea realmente mal escrita (paréntesis sin cerrar) NO debe
+// confundirse con un estado vacío a propósito: eso sigue siendo error.
+const stillBadProgram = `
+1] scan (a,2
+I = {1}
+F = {1}
+`;
+const stillBadParsed = parseProgram(stillBadProgram);
+check(
+  "Un paréntesis mal cerrado sigue siendo un ERROR, no se confunde con un estado vacío",
+  stillBadParsed.errors.length > 0
+);
 
 // -------------------------------------------------------------------
 // Resumen
