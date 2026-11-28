@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CYK · Simulador de gramáticas en FNC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+  rel="stylesheet"
+/>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/cyk.css" />
+</head>
+<body>
+  <header class="pda-header">
+    <div class="pda-header-title">
+      <span class="pda-brand-mark">CYK]</span>
+      <div>
+        <h1>Algoritmo CYK</h1>
+        <p class="pda-subtitle">Cocke-Younger-Kasami · gramáticas en Forma Normal de Chomsky</p>
+      </div>
+    </div>
+    <div class="pda-header-actions">
+      <a class="pda-back-link" href="index.html">← Volver al menú</a>
+    </div>
+  </header>
+
+  <main class="pda-main">
+    <section class="pda-panel" id="section-grammar">
+      <h2 class="pda-section-title"><span class="pda-tag">1]</span> gramática</h2>
+
+      <div class="cyk-grammar-body">
+        <textarea
+          id="cyk-grammar"
+          class="pda-textarea pda-code"
+          spellcheck="false"
+          aria-label="Gramática en Forma Normal de Chomsky"
+          placeholder="Σ → S&#10;S → SS | XY | XZ&#10;Y → SZ&#10;X → (&#10;Z → )"
+        ></textarea>
+
+        <aside class="cyk-help">
+          <p>
+            <strong>Convención:</strong> las mayúsculas son no terminales y el resto son
+            terminales. <code>Σ</code> (o <code>Sigma</code>) es el símbolo distinguido.
+            Cada símbolo ocupa un solo carácter.
+          </p>
+          <p>
+            <strong>Formas válidas (FNC):</strong> <code>Σ → S</code>,
+            <code>Σ → λ</code>, <code>A → BC</code> (B y C no terminales) y
+            <code>A → a</code> (a terminal).
+          </p>
+          <p>
+            Una producción por línea. Se aceptan <code>→</code> y <code>-&gt;</code>,
+            alternativas con <code>|</code>, y <code>λ</code>,
+            <code>lambda</code> o <code>ε</code> para la cadena vacía.
+          </p>
+        </aside>
+      </div>
+
+      <div class="cyk-form-row">
+        <label for="cyk-input">ω</label>
+        <input
+          type="text"
+          id="cyk-input"
+          class="pda-input pda-code"
+          spellcheck="false"
+          autocomplete="off"
+          aria-label="String de entrada; cada carácter es un símbolo terminal"
+          placeholder="p. ej. (())()"
+        />
+        <button id="cyk-solve" class="pda-btn pda-btn-primary" type="button">Resolver</button>
+        <button id="cyk-load-example" class="pda-btn pda-btn-secondary" type="button">Cargar ejemplo</button>
+      </div>
+      <p class="cyk-input-hint">Cada carácter de ω cuenta como un símbolo terminal. Dejalo vacío para probar λ.</p>
+
+      <div id="cyk-messages" class="pda-messages" aria-live="polite"></div>
+    </section>
+
+    <section class="pda-panel" id="section-table">
+      <h2 class="pda-section-title"><span class="pda-tag">2]</span> tabla CYK</h2>
+
+      <div id="cyk-verdict" class="cyk-verdict" aria-live="polite"></div>
+
+      <div id="cyk-table-container" class="cyk-table-container"></div>
+
+      <div id="cyk-cell-detail" class="cyk-cell-detail" aria-live="polite">
+        <p class="cyk-placeholder">Hacé clic en una celda de la tabla para ver su justificación.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pda-footer">
+    <p>
+      CYK construye <code>t[i][j]</code> con los no terminales que derivan el substring
+      <code>a<sub>i</sub> … a<sub>i+j−1</sub></code>. La cadena se acepta si
+      <code>t[1][n]</code> contiene el lado derecho de alguna producción
+      <code>Σ → S</code>.
+    </p>
+  </footer>
+
+  <!-- Módulos propios, en orden de dependencia -->
+  <script src="js/cyk.js"></script>
+  <script src="js/cyk-grammar.js"></script>
+  <script src="js/cyk-render.js"></script>
+  <script src="js/cyk-main.js"></script>
+</body>
+</html>

@@ -11,11 +11,11 @@ function check(name, cond, extra) {
 }
 function section(t) { console.log("\n=== " + t + " ==="); }
 
-// Carga el index.html REAL (sin ejecutar sus <script> remotos: no hay
+// Carga el apd.html REAL (sin ejecutar sus <script> remotos: no hay
 // red disponible acá para bajar CDNs, y de todas formas queremos
 // ejercitar nuestro propio main.js directamente contra esa misma
 // estructura de DOM, para detectar cualquier desalineación de ids).
-const htmlPath = path.join(__dirname, "..", "index.html");
+const htmlPath = path.join(__dirname, "..", "apd.html");
 const html = fs.readFileSync(htmlPath, "utf8");
 const dom = new JSDOM(html, { url: "http://localhost/", pretendToBeVisual: true });
 const document = dom.window.document;
