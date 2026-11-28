@@ -1,0 +1,111 @@
+/* =========================================================================
+   Menú inicial — dos tarjetas de entrada a los simuladores.
+   Reutiliza las variables y el fondo de css/style.css.
+   ========================================================================= */
+
+.menu-main {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 48px 28px 64px;
+}
+
+.menu-intro {
+  margin: 0 0 26px;
+  max-width: 72ch;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.menu-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 26px 24px 22px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text-primary);
+  text-decoration: none;
+  overflow: hidden;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+/* Barra de acento superior, como el borde de un instrumento. */
+.menu-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+  opacity: 0.65;
+  transition: opacity 0.16s ease;
+}
+
+.menu-card:hover,
+.menu-card:focus-visible {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  outline: none;
+}
+
+.menu-card:hover::before,
+.menu-card:focus-visible::before {
+  opacity: 1;
+}
+
+.menu-card-tag {
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-dim);
+  border-radius: 5px;
+  padding: 1px 7px;
+}
+
+.menu-card h2 {
+  margin: 2px 0 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.menu-card p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.menu-card code {
+  font-family: var(--font-mono);
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 3px;
+  padding: 0 4px;
+}
+
+.menu-card-cta {
+  margin-top: auto;
+  padding-top: 14px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--action);
+}
+
+@media (max-width: 640px) {
+  .menu-main {
+    padding: 30px 18px 48px;
+  }
+}
