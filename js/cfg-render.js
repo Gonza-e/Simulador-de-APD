@@ -513,7 +513,7 @@
           doc,
           "p",
           "glc-note",
-          "Q = ∅: la gramática no tiene no terminales."
+          "Q = ∅: la gramática no tiene producciones no generativas (A → B con A, B ∈ N)."
         )
       );
       return;
@@ -780,7 +780,7 @@
         doc,
         "p",
         "glc-note",
-        "I = destinos de Σ → A. F = no terminales con al menos una producción que no es no generativa."
+        "I = no terminales de Q que aparecen como destino de Σ → A o con contexto en un lado derecho (αβ ≠ λ). F = no terminales de Q con una producción A → β donde β ∉ N."
       )
     );
   }
@@ -870,11 +870,11 @@
         doc,
         "p",
         "glc-note",
-        "Regla 1: por cada camino simple desde I hasta F se agrega Σ → [camino]."
+        "Regla 1: toda producción que no contiene ningún símbolo de Q se conserva sin cambios."
       )
     );
     container.appendChild(
-      productionList(doc, "Producciones de Σ", result.rule1)
+      productionList(doc, "Producciones conservadas", result.rule1)
     );
   }
 
@@ -888,7 +888,7 @@
           doc,
           "p",
           "glc-note",
-          "No hay estados finales alcanzables: no se generan reemplazos."
+          "No hay producciones generativas con símbolos de Q para reescribir."
         )
       );
       return;
@@ -897,87 +897,63 @@
     const table = createElement(doc, "table", "glc-table glc-rule2-table");
     const thead = doc.createElement("thead");
     const headRow = doc.createElement("tr");
-    ["Símbolo", "Producción original", "Producciones generadas"].forEach(
-      function (title) {
-        headRow.appendChild(createElement(doc, "th", null, title));
-      }
-    );
+    ["Producción original", "Producciones generadas"].forEach(function (
+      title
+    ) {
+      headRow.appendChild(createElement(doc, "th", null, title));
+    });
     thead.appendChild(headRow);
     table.appendChild(thead);
 
     const tbody = doc.createElement("tbody");
 
     result.rule2Groups.forEach(function (group) {
-      if (group.groups.length === 0) {
-        const row = doc.createElement("tr");
-        const symbolCell = doc.createElement("td");
-        symbolCell.appendChild(
-          createElement(doc, "code", "glc-production", group.symbol)
-        );
-        row.appendChild(symbolCell);
-        row.appendChild(
+      const row = doc.createElement("tr");
+
+      const originalCell = doc.createElement("td");
+      originalCell.appendChild(
+        createElement(
+          doc,
+          "code",
+          "glc-production",
+          CFG.formatProduction(group.original)
+        )
+      );
+      row.appendChild(originalCell);
+
+      const generatedCell = doc.createElement("td");
+      if (!group.generated || group.generated.length === 0) {
+        generatedCell.appendChild(
           createElement(
             doc,
-            "td",
+            "span",
             "glc-note",
-            "Sin producciones no generativas."
+            group.status === "dropped"
+              ? "Sin variantes: no hay caminos simples desde un no terminal del lado derecho hasta F, o hasta el lado izquierdo."
+              : "Sin variantes."
           )
         );
-        row.appendChild(createElement(doc, "td", "glc-note", "—"));
-        tbody.appendChild(row);
-        return;
-      }
-
-      group.groups.forEach(function (entry) {
-        const row = doc.createElement("tr");
-
-        const symbolCell = doc.createElement("td");
-        symbolCell.appendChild(
-          createElement(doc, "code", "glc-production", group.symbol)
-        );
-        row.appendChild(symbolCell);
-
-        const originalCell = doc.createElement("td");
-        originalCell.appendChild(
-          createElement(
+      } else {
+        const added = new Set(group.added || []);
+        const chips = createElement(doc, "div", "glc-chips");
+        group.generated.forEach(function (production) {
+          const chip = createElement(
             doc,
-            "code",
-            "glc-production",
-            CFG.formatProduction(entry.original)
-          )
-        );
-        row.appendChild(originalCell);
-
-        const generatedCell = doc.createElement("td");
-        if (entry.generated.length === 0) {
-          generatedCell.appendChild(
-            createElement(
-              doc,
-              "span",
-              "glc-note",
-              entry.status === "dropped"
-                ? "Sin variantes: algún no terminal no tiene camino hasta F."
-                : "Sin variantes nuevas (ya generadas)."
-            )
+            "span",
+            "glc-chip",
+            CFG.formatProduction(production)
           );
-        } else {
-          const chips = createElement(doc, "div", "glc-chips");
-          entry.generated.forEach(function (production) {
-            chips.appendChild(
-              createElement(
-                doc,
-                "span",
-                "glc-chip",
-                CFG.formatRhs(production.rhs)
-              )
-            );
-          });
-          generatedCell.appendChild(chips);
-        }
-        row.appendChild(generatedCell);
+          if (!added.has(production)) {
+            chip.classList.add("glc-chip-dup");
+            chip.title = "Ya generada por una producción anterior";
+          }
+          chips.appendChild(chip);
+        });
+        generatedCell.appendChild(chips);
+      }
+      row.appendChild(generatedCell);
 
-        tbody.appendChild(row);
-      });
+      tbody.appendChild(row);
     });
 
     table.appendChild(tbody);
@@ -987,7 +963,7 @@
         doc,
         "p",
         "glc-table-note",
-        "Cada no terminal del lado derecho se reemplaza por todos los caminos simples desde ese no terminal hasta F (producto cartesiano)."
+        "Si el lado izquierdo está en F se reemplaza por los caminos que terminan en él; cada no terminal de Q del lado derecho se reemplaza por los caminos que empiezan en él. Las variantes en gris ya existían."
       )
     );
   }
@@ -1003,7 +979,7 @@
       );
       appendText(
         banner,
-        " La gramática no tenía producciones A → B con A, B ∈ N; igual se reemplazaron los no terminales por caminos de longitud 0."
+        " La gramática no tenía producciones A → B con A, B ∈ N; se conservan todas sus producciones."
       );
       container.appendChild(banner);
     }

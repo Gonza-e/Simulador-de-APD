@@ -1,38 +1,53 @@
 /**
- * Eliminación de producciones no generativas (A → B con A, B ∈ N).
+ * Eliminación de producciones no generativas (apunte SSL3, sección 2.2.4).
+ *
+ * Una producción no generativa es A → B con A, B ∈ N. Σ → A no se
+ * considera no generativa.
  *
  * Construcción del apunte:
  *
- *   1) Autómata M(G) = (Q, N, δ, I, F):
- *        Q = no terminales de la gramática (sin Σ)
- *        δ = producciones A → B con A, B ∈ N
- *        I = { A / Σ → A ∈ P }
- *        F = { A / A → α ∈ P y α no es un único no terminal }
+ *   M(G) = (Q, N, P', I, F)
  *
- *   2) Por cada camino simple p = X1 … Xk desde un estado inicial hasta
- *      uno final se crea el no terminal [X1…Xk]. Los caminos de longitud
- *      0 se escriben [XX].
+ *   Q = { A / A → B ó B → A ∈ P; A, B ∈ N }
+ *       (sólo los no terminales que participan de producciones no
+ *       generativas; un no terminal como T en T → a no entra en Q)
  *
- *   3) Regla 1: Σ → [p] por cada camino simple desde I hasta F.
- *      Regla 2: [p] → α′ por cada producción Xk → α que no sea no
- *      generativa, reemplazando cada no terminal B de α por todos los
- *      [q] con q camino simple desde B hasta F (producto cartesiano).
+ *   P' = { A → B / A → B ∈ P }
  *
- * Las producciones de Σ que no son no generativas se conservan con el
- * mismo reemplazo de la regla 2. Las producciones no generativas se
- * eliminan: los caminos de longitud 0 son los que representan a un no
- * terminal que ya está en F.
+ *   I = { A ∈ Q / Σ → A ∈ P, ó B → α A β ∈ P con αβ ≠ λ }
+ *       (los estados donde puede empezar una secuencia de pasos no
+ *       generativos; incluye la secuencia vacía)
+ *
+ *   F = { A ∈ Q / A → β ∈ P con β ∉ N }
+ *       (los estados donde puede terminar una secuencia no generativa)
+ *
+ * Los caminos simples de M(G) desde I hasta F generan los no terminales
+ * nuevos [X1…Xn]; los caminos de longitud 0 se escriben [XX].
+ *
+ * Reglas de construcción:
+ *
+ *   Regla 1: cada producción que no contiene símbolos de Q se conserva.
+ *
+ *   Regla 2: por cada producción generativa que contiene algún símbolo de
+ *   Q (en el lado izquierdo o en el derecho) se agregan producciones
+ *   U → α0 V1 α1 … Vk αk, donde
+ *     U = A                     si A ∉ F
+ *         [X…Y] con Y = A       si A ∈ F
+ *     Vi = Bi                   si Bi ∉ I
+ *          [X…Y] con X = Bi     si Bi ∈ I
+ *
+ * En el ejemplo del apunte, A → b (sin símbolos de Q en el lado derecho)
+ * igual se reescribe como [AA] → b porque A ∈ Q ∩ F.
  *
  * Salida:
  *   {
  *     ok,
  *     grammar,
  *     Q, I, F,
- *     unitProductions,       // producciones A → B originales
+ *     unitProductions,
  *     paths: [{ symbol, states, start, end }],
- *     rule1: [{ lhs, rhs, path }],
- *     startGroups: [{ original, generated, status }],
- *     rule2Groups: [{ symbol, path, groups: [{ original, generated, status }] }],
+ *     rule1: [{ lhs, rhs, line, raw }],
+ *     rule2Groups: [{ original, generated, added, status }],
  *     rule2Productions,
  *     warnings, errors,
  *     result: { N, T, P, sigma },
@@ -61,8 +76,9 @@
     return symbol !== sigma && CFG.isNonterminal(symbol);
   }
 
-  function isSingleNonterminal(production, sigma) {
+  function isUnitProduction(production, sigma) {
     return (
+      production.lhs !== sigma &&
       production.rhs.length === 1 &&
       isNonterminal(production.rhs[0], sigma)
     );
@@ -73,6 +89,102 @@
       return "∅";
     }
     return "{ " + productions.map(CFG.formatProduction).join(", ") + " }";
+  }
+
+  /**
+   * Enumera caminos simples desde cualquier estado de starts hasta cualquier
+   * estado de finals. Un camino de longitud 0 sólo se registra si el estado
+   * pertenece a ambos conjuntos (la secuencia vacía).
+   */
+  function enumerateSimplePaths(starts, finals, adjacency) {
+    const finalSet = new Set(finals);
+    const found = [];
+    let overflow = false;
+
+    // Sólo tiene sentido recorrer estados desde los que se puede llegar a F.
+    const reverse = new Map();
+    adjacency.forEach(function (neighbors, from) {
+      neighbors.forEach(function (to) {
+        if (!reverse.has(to)) {
+          reverse.set(to, []);
+        }
+        reverse.get(to).push(from);
+      });
+    });
+
+    const canReachFinal = new Set(finals);
+    const pending = finals.slice();
+    while (pending.length > 0) {
+      const state = pending.shift();
+      (reverse.get(state) || []).forEach(function (previous) {
+        if (!canReachFinal.has(previous)) {
+          canReachFinal.add(previous);
+          pending.push(previous);
+        }
+      });
+    }
+
+    function walk(start) {
+      const path = [start];
+      const visited = new Set([start]);
+
+      function step(state) {
+        if (overflow) {
+          return;
+        }
+
+        if (finalSet.has(state)) {
+          if (found.length >= MAX_PATHS) {
+            overflow = true;
+            return;
+          }
+          found.push(path.slice());
+        }
+
+        const nextStates = adjacency.get(state) || [];
+        for (let i = 0; i < nextStates.length; i++) {
+          const next = nextStates[i];
+          if (visited.has(next) || !canReachFinal.has(next)) {
+            continue;
+          }
+          visited.add(next);
+          path.push(next);
+          step(next);
+          path.pop();
+          visited.delete(next);
+          if (overflow) {
+            return;
+          }
+        }
+      }
+
+      step(start);
+    }
+
+    starts.forEach(function (start) {
+      if (canReachFinal.has(start)) {
+        walk(start);
+      }
+    });
+    return { paths: found, overflow: overflow };
+  }
+
+  function comparePaths(a, b, startOrder) {
+    const aStart = startOrder.has(a[0]) ? startOrder.get(a[0]) : 0;
+    const bStart = startOrder.has(b[0]) ? startOrder.get(b[0]) : 0;
+    if (aStart !== bStart) {
+      return aStart - bStart;
+    }
+    if (a.length !== b.length) {
+      return a.length - b.length;
+    }
+    for (let i = 0; i < a.length; i++) {
+      const diff = compareSymbols(a[i], b[i]);
+      if (diff !== 0) {
+        return diff;
+      }
+    }
+    return 0;
   }
 
   function failure(errors, grammar, sigma, extra) {
@@ -86,7 +198,6 @@
         unitProductions: [],
         paths: [],
         rule1: [],
-        startGroups: [],
         rule2Groups: [],
         rule2Productions: [],
         warnings: [],
@@ -145,63 +256,26 @@
     }
 
     /* ------------------------------------------------------------------
-       Q, I y F
+       Producciones no generativas y Q
        ------------------------------------------------------------------ */
+    const unitProductions = sourceP.filter(function (production) {
+      return isUnitProduction(production, sigma);
+    });
+
     const QSet = new Set();
-    sourceP.forEach(function (production) {
-      if (production.lhs !== sigma) {
-        QSet.add(production.lhs);
-      }
-      production.rhs.forEach(function (symbol) {
-        if (isNonterminal(symbol, sigma)) {
-          QSet.add(symbol);
-        }
-      });
+    unitProductions.forEach(function (production) {
+      QSet.add(production.lhs);
+      QSet.add(production.rhs[0]);
     });
     const Q = Array.from(QSet).sort(compareSymbols);
 
-    const ISet = new Set();
-    sourceP.forEach(function (production) {
-      if (production.lhs === sigma && isSingleNonterminal(production, sigma)) {
-        ISet.add(production.rhs[0]);
-      }
-    });
-    const I = Array.from(ISet).sort(compareSymbols);
-
-    const FSet = new Set();
-    sourceP.forEach(function (production) {
-      if (production.lhs === sigma) {
-        return;
-      }
-      if (!isSingleNonterminal(production, sigma)) {
-        FSet.add(production.lhs);
-      }
-    });
-    const F = Array.from(FSet).sort(compareSymbols);
-
-    /* ------------------------------------------------------------------
-       Transiciones de M(G)
-       ------------------------------------------------------------------ */
     const adjacency = new Map();
     Q.forEach(function (state) {
       adjacency.set(state, new Set());
     });
-
-    const unitProductions = [];
-    sourceP.forEach(function (production) {
-      if (production.lhs === sigma) {
-        return;
-      }
-      if (!isSingleNonterminal(production, sigma)) {
-        return;
-      }
-      const target = production.rhs[0];
-      if (adjacency.has(production.lhs) && adjacency.has(target)) {
-        adjacency.get(production.lhs).add(target);
-        unitProductions.push(production);
-      }
+    unitProductions.forEach(function (production) {
+      adjacency.get(production.lhs).add(production.rhs[0]);
     });
-
     const adjacencySorted = new Map();
     Q.forEach(function (state) {
       adjacencySorted.set(
@@ -211,137 +285,73 @@
     });
 
     /* ------------------------------------------------------------------
-       Estados desde los que hace falta enumerar caminos.
-       Se parte de I y de los no terminales que aparecen en producciones
-       de Σ que no son no generativas. Después se agregan los no
-       terminales que aparecen en los lados derechos de las producciones
-       no generativas de los estados finales alcanzables.
+       I: estados donde empieza una secuencia no generativa
        ------------------------------------------------------------------ */
-    function reachableFrom(start) {
-      const seen = new Set([start]);
-      const stack = [start];
-      while (stack.length > 0) {
-        const state = stack.pop();
-        const nexts = adjacencySorted.get(state) || [];
-        for (let i = 0; i < nexts.length; i++) {
-          if (!seen.has(nexts[i])) {
-            seen.add(nexts[i]);
-            stack.push(nexts[i]);
-          }
-        }
-      }
-      return seen;
-    }
+    const ISet = new Set();
 
-    const RSet = new Set(ISet);
     sourceP.forEach(function (production) {
       if (
         production.lhs === sigma &&
-        !isSingleNonterminal(production, sigma)
+        production.rhs.length === 1 &&
+        isNonterminal(production.rhs[0], sigma) &&
+        QSet.has(production.rhs[0])
       ) {
+        ISet.add(production.rhs[0]);
+      }
+
+      if (production.rhs.length >= 2) {
         production.rhs.forEach(function (symbol) {
-          if (isNonterminal(symbol, sigma)) {
-            RSet.add(symbol);
+          if (isNonterminal(symbol, sigma) && QSet.has(symbol)) {
+            ISet.add(symbol);
           }
         });
       }
     });
 
-    let changed = true;
-    while (changed) {
-      changed = false;
-      Array.from(RSet).forEach(function (start) {
-        const reachable = reachableFrom(start);
-        reachable.forEach(function (state) {
-          if (!FSet.has(state)) {
-            return;
-          }
-          sourceP.forEach(function (production) {
-            if (
-              production.lhs !== state ||
-              isSingleNonterminal(production, sigma)
-            ) {
-              return;
-            }
-            production.rhs.forEach(function (symbol) {
-              if (isNonterminal(symbol, sigma) && !RSet.has(symbol)) {
-                RSet.add(symbol);
-                changed = true;
-              }
-            });
-          });
-        });
-      });
-    }
+    const I = Array.from(ISet).sort(compareSymbols);
 
     /* ------------------------------------------------------------------
-       Caminos simples
+       F: estados donde termina una secuencia no generativa
        ------------------------------------------------------------------ */
-    const paths = [];
-    let overflow = false;
-    let pathCount = 0;
+    const FSet = new Set();
+    sourceP.forEach(function (production) {
+      if (production.lhs === sigma || !QSet.has(production.lhs)) {
+        return;
+      }
+      if (!isUnitProduction(production, sigma)) {
+        FSet.add(production.lhs);
+      }
+    });
+    const F = Array.from(FSet).sort(compareSymbols);
 
-    function addPath(states) {
-      if (overflow) {
-        return;
-      }
-      pathCount++;
-      if (pathCount > MAX_PATHS) {
-        overflow = true;
-        return;
-      }
-      const symbol =
-        states.length === 1
-          ? "[" + states[0] + states[0] + "]"
-          : "[" + states.join("") + "]";
-      paths.push({
-        symbol: symbol,
-        states: states.slice(),
+    /* ------------------------------------------------------------------
+       Caminos simples en M(G), desde I hasta F
+       ------------------------------------------------------------------ */
+    const enumerated = enumerateSimplePaths(I, F, adjacencySorted);
+    const startOrder = new Map();
+    I.forEach(function (state, index) {
+      startOrder.set(state, index);
+    });
+
+    const statePaths = enumerated.paths
+      .slice()
+      .sort(function (a, b) {
+        return comparePaths(a, b, startOrder);
+      });
+
+    const paths = statePaths.map(function (states) {
+      return {
+        symbol:
+          states.length === 1
+            ? "[" + states[0] + states[0] + "]"
+            : "[" + states.join("") + "]",
+        states: states,
         start: states[0],
         end: states[states.length - 1],
-      });
-    }
+      };
+    });
 
-    Array.from(RSet)
-      .sort(compareSymbols)
-      .forEach(function (start) {
-        if (overflow) {
-          return;
-        }
-        const visited = new Set();
-        const stack = [];
-
-        function dfs(node) {
-          if (overflow) {
-            return;
-          }
-          visited.add(node);
-          stack.push(node);
-
-          if (FSet.has(node)) {
-            addPath(stack);
-          }
-
-          if (!overflow) {
-            const nexts = adjacencySorted.get(node) || [];
-            for (let i = 0; i < nexts.length; i++) {
-              if (!visited.has(nexts[i])) {
-                dfs(nexts[i]);
-                if (overflow) {
-                  break;
-                }
-              }
-            }
-          }
-
-          stack.pop();
-          visited.delete(node);
-        }
-
-        dfs(start);
-      });
-
-    if (overflow) {
+    if (enumerated.overflow) {
       return failure(
         [
           {
@@ -349,7 +359,7 @@
             message:
               "Hay más de " +
               MAX_PATHS +
-              " caminos simples en M(G); la transformación no se puede mostrar completa. Simplificá la gramática.",
+              " caminos simples desde I hasta F. La transformación no se aplica automáticamente para no generar una gramática inmanejable; revisá la gramática o reducí las producciones no generativas.",
           },
         ],
         grammar,
@@ -364,244 +374,175 @@
       );
     }
 
-    paths.sort(function (a, b) {
-      const byStart = compareSymbols(a.start, b.start);
-      if (byStart !== 0) {
-        return byStart;
-      }
-      if (a.states.length !== b.states.length) {
-        return a.states.length - b.states.length;
-      }
-      return compareSymbols(a.states.join("\u0000"), b.states.join("\u0000"));
+    const badSymbol = paths.find(function (path) {
+      return !CFG.isNonterminal(path.symbol);
     });
-
-    /* ------------------------------------------------------------------
-       Validación de los símbolos generados
-       ------------------------------------------------------------------ */
-    const symbolOwner = new Map();
-    const symbolErrors = [];
-
-    paths.forEach(function (path) {
-      if (!/^\[[A-ZΣ]+\]$/.test(path.symbol)) {
-        symbolErrors.push({
-          line: 0,
-          message:
-            "El camino " +
-            path.states.join(" → ") +
-            " genera el símbolo " +
-            path.symbol +
-            ", que no se puede representar con la notación actual (un símbolo compuesto no puede contener corchetes).",
-        });
-      } else if (QSet.has(path.symbol)) {
-        symbolErrors.push({
-          line: 0,
-          message:
-            "El símbolo " +
-            path.symbol +
-            " ya existe en la gramática y no se puede reutilizar para el camino " +
-            path.states.join(" → ") +
-            ".",
-        });
-      } else if (symbolOwner.has(path.symbol)) {
-        symbolErrors.push({
-          line: 0,
-          message:
-            "Dos caminos distintos generan el mismo símbolo " + path.symbol + ".",
-        });
-      } else {
-        symbolOwner.set(path.symbol, path);
-      }
-    });
-
-    if (symbolErrors.length > 0) {
-      return failure(symbolErrors, grammar, sigma, {
-        Q: Q,
-        I: I,
-        F: F,
-        unitProductions: unitProductions,
-        paths: paths,
-      });
+    if (badSymbol) {
+      return failure(
+        [
+          {
+            line: 0,
+            message:
+              'El símbolo nuevo "' +
+              badSymbol.symbol +
+              '" no se puede representar con la notación de corchetes porque alguno de sus estados ya usa corchetes. Renombrá esos no terminales antes de aplicar este paso.',
+          },
+        ],
+        grammar,
+        sigma,
+        {
+          Q: Q,
+          I: I,
+          F: F,
+          unitProductions: unitProductions,
+          paths: paths,
+        }
+      );
     }
 
-    const pathsFrom = new Map();
+    const pathsByStart = new Map();
+    const pathsByEnd = new Map();
     paths.forEach(function (path) {
-      if (!pathsFrom.has(path.start)) {
-        pathsFrom.set(path.start, []);
+      if (!pathsByStart.has(path.start)) {
+        pathsByStart.set(path.start, []);
       }
-      pathsFrom.get(path.start).push(path);
+      pathsByStart.get(path.start).push(path);
+      if (!pathsByEnd.has(path.end)) {
+        pathsByEnd.set(path.end, []);
+      }
+      pathsByEnd.get(path.end).push(path);
     });
 
     /* ------------------------------------------------------------------
        Reglas 1 y 2
        ------------------------------------------------------------------ */
-    const seen = new Set();
-
-    /**
-     * Reemplaza cada no terminal de `baseRhs` por un camino simple desde
-     * ese no terminal hasta F. Devuelve todas las combinaciones.
-     */
-    function transform(lhs, original, baseRhs) {
-      const positions = [];
-      baseRhs.forEach(function (symbol, index) {
-        if (isNonterminal(symbol, sigma)) {
-          positions.push(index);
-        }
-      });
-
-      const choiceLists = positions.map(function (index) {
-        return pathsFrom.get(baseRhs[index]) || [];
-      });
-
-      if (
-        choiceLists.some(function (list) {
-          return list.length === 0;
-        })
-      ) {
-        return { generated: [], status: "dropped" };
+    function containsQ(production) {
+      if (QSet.has(production.lhs)) {
+        return true;
       }
-
-      const generated = [];
-      const current = [];
-
-      function product(index) {
-        if (index === positions.length) {
-          const rhs = baseRhs.slice();
-          positions.forEach(function (position, k) {
-            rhs[position] = current[k].symbol;
-          });
-          const key = lhs + "\u0000" + rhs.join("\u0000");
-          if (!seen.has(key)) {
-            seen.add(key);
-            generated.push({
-              lhs: lhs,
-              rhs: rhs,
-              original: original,
-              choices: positions.map(function (position, k) {
-                return {
-                  position: position,
-                  symbol: baseRhs[position],
-                  path: current[k].symbol,
-                };
-              }),
-            });
-          }
-          return;
-        }
-
-        const list = choiceLists[index];
-        for (let i = 0; i < list.length; i++) {
-          current.push(list[i]);
-          product(index + 1);
-          current.pop();
-        }
-      }
-
-      product(0);
-
-      return {
-        generated: generated,
-        status: generated.length > 0 ? "ok" : "duplicate",
-      };
+      return production.rhs.some(function (symbol) {
+        return QSet.has(symbol);
+      });
     }
 
-    /* Regla 1: Σ → [p] para cada camino desde I hasta F. */
-    const rule1 = [];
-    paths.forEach(function (path) {
-      if (!ISet.has(path.start)) {
-        return;
+    function productionKey(production) {
+      return production.lhs + "\u0000" + production.rhs.join("\u0000");
+    }
+
+    function symbolOptions(symbol) {
+      if (QSet.has(symbol) && ISet.has(symbol)) {
+        return (pathsByStart.get(symbol) || []).map(function (path) {
+          return path.symbol;
+        });
       }
-      const rhs = [path.symbol];
-      const key = sigma + "\u0000" + rhs.join("\u0000");
+      return [symbol];
+    }
+
+    function lhsOptions(production) {
+      if (FSet.has(production.lhs)) {
+        return (pathsByEnd.get(production.lhs) || []).map(function (path) {
+          return path.symbol;
+        });
+      }
+      return [production.lhs];
+    }
+
+    function expand(lhsValues, rhsValues) {
+      let combinations = lhsValues.map(function (lhs) {
+        return [lhs];
+      });
+
+      rhsValues.forEach(function (values) {
+        const next = [];
+        combinations.forEach(function (combination) {
+          values.forEach(function (symbol) {
+            next.push(combination.concat([symbol]));
+          });
+        });
+        combinations = next;
+      });
+
+      return combinations;
+    }
+
+    const rule1 = sourceP.filter(function (production) {
+      return !containsQ(production);
+    });
+
+    const resultP = [];
+    const seen = new Set();
+
+    rule1.forEach(function (production) {
+      const key = productionKey(production);
       if (!seen.has(key)) {
         seen.add(key);
-        rule1.push({ lhs: sigma, rhs: rhs, path: path });
+        resultP.push(production);
       }
     });
 
-    /* Producciones de Σ que no son no generativas. */
-    const startGroups = [];
-    const startProductions = [];
-
-    sourceP.forEach(function (original) {
-      if (
-        original.lhs !== sigma ||
-        isSingleNonterminal(original, sigma)
-      ) {
-        return;
-      }
-      const transformed = transform(sigma, original, original.rhs);
-      startGroups.push({
-        original: original,
-        generated: transformed.generated,
-        status: transformed.status,
-      });
-      transformed.generated.forEach(function (production) {
-        startProductions.push(production);
-      });
-    });
-
-    /* Regla 2: producción de cada estado final, con reemplazos. */
     const rule2Groups = [];
     const rule2Productions = [];
 
-    paths.forEach(function (path) {
-      const groups = [];
+    sourceP.forEach(function (production) {
+      if (isUnitProduction(production, sigma) || !containsQ(production)) {
+        return;
+      }
 
-      sourceP.forEach(function (original) {
-        if (
-          original.lhs !== path.end ||
-          isSingleNonterminal(original, sigma)
-        ) {
-          return;
-        }
-        const transformed = transform(path.symbol, original, original.rhs);
-        groups.push({
-          original: original,
-          generated: transformed.generated,
-          status: transformed.status,
-        });
-        transformed.generated.forEach(function (production) {
-          rule2Productions.push(production);
-        });
+      const rhsValues = production.rhs.map(symbolOptions);
+      const combinations = expand(lhsOptions(production), rhsValues);
+      const generated = combinations.map(function (combination) {
+        return {
+          lhs: combination[0],
+          rhs: combination.slice(1),
+          line: production.line,
+          raw: production.raw,
+        };
       });
 
+      const added = [];
+      generated.forEach(function (candidate) {
+        const key = productionKey(candidate);
+        if (!seen.has(key)) {
+          seen.add(key);
+          resultP.push(candidate);
+          added.push(candidate);
+        }
+      });
+      rule2Productions.push.apply(rule2Productions, added);
+
       rule2Groups.push({
-        symbol: path.symbol,
-        path: path,
-        groups: groups,
+        original: production,
+        generated: generated,
+        added: added,
+        status: generated.length === 0 ? "dropped" : "ok",
       });
     });
 
     /* ------------------------------------------------------------------
-       Gramática resultante
+       Resultado y avisos
        ------------------------------------------------------------------ */
-    const finalP = [];
+    const nonterminals = new Set();
+    const terminals = new Set();
 
-    rule1.forEach(function (production) {
-      finalP.push({ lhs: production.lhs, rhs: production.rhs.slice() });
-    });
-    startProductions.forEach(function (production) {
-      finalP.push({ lhs: production.lhs, rhs: production.rhs.slice() });
-    });
-    rule2Productions.forEach(function (production) {
-      finalP.push({ lhs: production.lhs, rhs: production.rhs.slice() });
-    });
-
-    const resultN = new Set();
-    const resultT = new Set();
-
-    finalP.forEach(function (production) {
+    resultP.forEach(function (production) {
       if (production.lhs !== sigma) {
-        resultN.add(production.lhs);
+        nonterminals.add(production.lhs);
       }
       production.rhs.forEach(function (symbol) {
-        if (isNonterminal(symbol, sigma)) {
-          resultN.add(symbol);
-        } else if (symbol !== sigma) {
-          resultT.add(symbol);
+        if (symbol !== sigma && CFG.isNonterminal(symbol)) {
+          nonterminals.add(symbol);
+        } else {
+          terminals.add(symbol);
         }
       });
     });
+
+    const result = {
+      N: Array.from(nonterminals).sort(compareSymbols),
+      T: Array.from(terminals).sort(compareSymbols),
+      P: resultP,
+      sigma: sigma,
+    };
 
     const warnings = [];
 
@@ -609,36 +550,27 @@
       warnings.push({
         line: 0,
         message:
-          "La gramática no tiene producciones no generativas (A → B con A, B ∈ N).",
+          "La gramática no tiene producciones no generativas (A → B con A, B ∈ N); se conservan todas sus producciones.",
       });
     }
 
-    if (finalP.length === 0) {
+    if (resultP.length === 0) {
       warnings.push({
         line: 0,
         message:
-          "No se generaron producciones: no hay caminos simples desde I hasta F ni producciones de Σ que no sean no generativas.",
+          "No se generaron producciones: no hay caminos simples desde I hasta F que permitan reescribir las producciones.",
       });
-    }
-
-    const unproductive = paths.filter(function (path) {
-      return !rule2Productions.some(function (production) {
-        return production.lhs === path.symbol;
+    } else {
+      const dropped = rule2Groups.filter(function (group) {
+        return group.status === "dropped";
       });
-    });
-
-    if (unproductive.length > 0) {
-      warnings.push({
-        line: 0,
-        message:
-          "Los símbolos " +
-          unproductive
-            .map(function (path) {
-              return path.symbol;
-            })
-            .join(", ") +
-          " no tienen producciones: esas ramas no generan cadenas de terminales.",
-      });
+      if (dropped.length > 0) {
+        warnings.push({
+          line: dropped[0].original.line,
+          message:
+            "Algunas producciones generativas no generaron variantes porque un no terminal del lado derecho no tiene caminos simples hasta F.",
+        });
+      }
     }
 
     return {
@@ -647,29 +579,15 @@
       Q: Q,
       I: I,
       F: F,
-      unitProductions: unitProductions.map(function (production) {
-        return {
-          id: production.id,
-          lhs: production.lhs,
-          rhs: production.rhs.slice(),
-          line: production.line,
-          raw: production.raw,
-        };
-      }),
+      unitProductions: unitProductions,
       paths: paths,
       rule1: rule1,
-      startGroups: startGroups,
       rule2Groups: rule2Groups,
       rule2Productions: rule2Productions,
       warnings: warnings,
       errors: [],
-      result: {
-        N: Array.from(resultN).sort(compareSymbols),
-        T: Array.from(resultT).sort(compareSymbols),
-        P: finalP,
-        sigma: sigma,
-      },
-      resultText: CFG.format(finalP),
+      result: result,
+      resultText: resultP.length > 0 ? CFG.format(resultP) : "",
       pathCap: MAX_PATHS,
     };
   }

@@ -188,10 +188,32 @@ gramática resultante.
 
 ### Pestaña 3 — Producciones no generativas
 
-En la primera pasada esta pestaña queda como placeholder: el editor y el
-ejemplo ya están, y la pestaña 2 puede dejarle la gramática resultante. La
-implementación completa (autómata `M(G)`, `Q`/`I`/`F`, caminos simples y
-reemplazos `[X…Y]`) se agrega en la pasada siguiente.
+Algoritmo del apunte (2.2.4). Una producción no generativa es `A → B` con
+`A, B ∈ N`; `Σ → A` **no** se considera no generativa.
+
+- `M(G) = (Q, N, P', I, F)`, con
+  `Q = { A / A → B ó B → A ∈ P; A, B ∈ N }`. Sólo entran los no terminales
+  que participan de producciones no generativas (por ejemplo, `T` en `T → a`
+  no entra en `Q`).
+- `I = { A ∈ Q / Σ → A ∈ P, ó B → αAβ ∈ P con αβ ≠ λ }`.
+- `F = { A ∈ Q / A → β ∈ P con β ∉ N }`.
+- Los no terminales nuevos son `[X1…Xn]` por cada camino simple de `M(G)`
+  desde `I` hasta `F`; los caminos de longitud 0 se escriben `[XX]`.
+- **Regla 1**: las producciones que no contienen símbolos de `Q` se conservan
+  sin cambios.
+- **Regla 2**: por cada producción generativa que contiene algún símbolo de
+  `Q` (en el lado izquierdo o en el derecho) se genera
+  `U → α0 V1 α1 … Vk αk`. Si el lado izquierdo `A ∈ F`, `U` recorre los
+  caminos que terminan en `A`; si no, `U = A`. Cada `Bi ∈ I` se reemplaza por
+  los caminos que empiezan en `Bi`; si `Bi ∉ I`, queda `Bi`. Se toma el
+  producto cartesiano.
+
+La pestaña muestra el autómata `M(G)` como SVG, los conjuntos `Q`, `I` y `F`,
+la tabla de caminos y símbolos nuevos, las producciones conservadas por la
+regla 1, los reemplazos de la regla 2 y la gramática resultante. Si hay más de
+500 caminos simples se muestra un error en lugar de generar una gramática
+inmanejable, y si un estado ya usa corchetes se avisa que el símbolo compuesto
+no se puede representar.
 
 ### Encadenado de pasos
 
@@ -228,6 +250,7 @@ para poder inspeccionar la gramática.
 - `js/cfg-grammar.js` — parser genérico de GLC (producciones, λ y `[X…Y]`)
 - `js/cfg-useless.js` — marcado T y marcado Σ con trazas acumuladas
 - `js/cfg-lambda.js` — cálculo de ANUL y expansión de producciones λ
+- `js/cfg-nongen.js` — autómata `M(G)`, caminos simples y reglas 1/2
 - `js/cfg-render.js` — tablas, conjuntos y gramáticas resultantes de GLC
 - `js/cfg-main.js` — integra la pantalla de transformaciones de GLC
 
@@ -238,8 +261,8 @@ npm install
 for f in test/*.js; do node "$f"; done
 ```
 
-691 tests en total, cubriendo parser y simulador del APD, editor gráfico
+796 tests en total, cubriendo parser y simulador del APD, editor gráfico
 (headless), geometría de curvas, lógica de testing, el núcleo y el parser
-de gramáticas del CYK, el parser de GLC y las transformaciones de inútiles
-y λ, y smoke tests de integración de `apd.html` + `main.js`,
+de gramáticas del CYK, el parser de GLC y las transformaciones de inútiles,
+λ y no generativas, y smoke tests de integración de `apd.html` + `main.js`,
 `cyk.html` + `cyk-main.js` y `glc.html` + `cfg-main.js`.
