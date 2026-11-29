@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Transformaciones de GLC · Inútiles, λ y no generativas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+  rel="stylesheet"
+/>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/glc.css" />
+</head>
+<body>
+  <header class="pda-header">
+    <div class="pda-header-title">
+      <span class="pda-brand-mark">GLC]</span>
+      <div>
+        <h1>Transformaciones de GLC</h1>
+        <p class="pda-subtitle">inútiles · λ · no generativas — paso a paso, según el apunte</p>
+      </div>
+    </div>
+    <div class="pda-header-actions">
+      <a class="pda-back-link" href="index.html">← Volver al menú</a>
+    </div>
+  </header>
+
+  <main class="pda-main glc-main">
+    <div class="glc-tabs" role="tablist" aria-label="Transformaciones de GLC">
+      <button
+        class="glc-tab glc-tab-active"
+        id="tab-useless"
+        role="tab"
+        aria-selected="true"
+        aria-controls="panel-useless"
+        data-tab="useless"
+        tabindex="0"
+      ><span class="glc-tab-index">1]</span> Inútiles</button>
+      <button
+        class="glc-tab"
+        id="tab-lambda"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panel-lambda"
+        data-tab="lambda"
+        tabindex="-1"
+      ><span class="glc-tab-index">2]</span> λ</button>
+      <button
+        class="glc-tab"
+        id="tab-nongen"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panel-nongen"
+        data-tab="nongen"
+        tabindex="-1"
+      ><span class="glc-tab-index">3]</span> No generativas</button>
+    </div>
+
+    <!-- =================================================================
+         Pestaña 1: producciones inútiles
+         ================================================================= -->
+    <section
+      class="glc-panel"
+      id="panel-useless"
+      role="tabpanel"
+      aria-labelledby="tab-useless"
+      data-panel="useless"
+    >
+      <div class="pda-panel">
+        <h2 class="pda-section-title">
+          <span class="pda-tag">1]</span> eliminación de producciones inútiles
+        </h2>
+
+        <p class="glc-intro">
+          Primero se marca qué no terminales generan cadenas de terminales
+          (marcado T). Después se marca qué producciones son alcanzables desde
+          <code>Σ</code> (marcado Σ). Las que no quedan en <code>P_Σ</code> son
+          inútiles.
+        </p>
+
+        <div class="glc-editor">
+          <textarea
+            id="useless-grammar"
+            class="pda-textarea pda-code"
+            spellcheck="false"
+            aria-label="Gramática para eliminar producciones inútiles"
+          ></textarea>
+
+          <aside class="glc-help">
+            <p>
+              <strong>Entrada:</strong> una producción por línea. Acepta
+              <code>→</code> o <code>-&gt;</code>, alternativas con
+              <code>|</code> y <code>λ</code>, <code>lambda</code> o
+              <code>ε</code> para la cadena vacía.
+            </p>
+            <p>
+              <strong>Convención:</strong> mayúscula = no terminal; el resto =
+              terminal. <code>Σ</code> (o <code>Sigma</code>) es el símbolo
+              distinguido.
+            </p>
+            <p>
+              Si <code>Σ ∉ N_T</code>, el lenguaje es vacío y la gramática
+              resultante no tiene producciones.
+            </p>
+          </aside>
+        </div>
+
+        <div class="glc-actions">
+          <button id="useless-load" class="pda-btn pda-btn-secondary" type="button">
+            Cargar ejemplo
+          </button>
+          <button id="useless-solve" class="pda-btn pda-btn-primary" type="button">
+            Resolver
+          </button>
+          <span class="glc-step-note">Último paso del orden recomendado.</span>
+        </div>
+
+        <div id="useless-messages" class="pda-messages glc-messages" aria-live="polite"></div>
+
+        <div id="useless-results" class="glc-results" hidden>
+          <section class="glc-block">
+            <h3 class="glc-subtitle">Producciones: marcado T y marcado Σ</h3>
+            <div id="useless-table" class="glc-table-wrap"></div>
+          </section>
+
+          <div class="glc-columns">
+            <section class="glc-block">
+              <h3 class="glc-subtitle">Marcado T</h3>
+              <div id="useless-t-trace"></div>
+            </section>
+            <section class="glc-block">
+              <h3 class="glc-subtitle">Marcado Σ</h3>
+              <div id="useless-s-trace"></div>
+            </section>
+          </div>
+
+          <section class="glc-block">
+            <h3 class="glc-subtitle">Resultado</h3>
+            <div id="useless-final"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         Pestaña 2: producciones λ
+         ================================================================= -->
+    <section
+      class="glc-panel"
+      id="panel-lambda"
+      role="tabpanel"
+      aria-labelledby="tab-lambda"
+      data-panel="lambda"
+      hidden
+    >
+      <div class="pda-panel">
+        <h2 class="pda-section-title">
+          <span class="pda-tag">2]</span> eliminación de producciones λ
+        </h2>
+
+        <p class="glc-intro">
+          Se calcula <code>ANUL</code> (no terminales que pueden derivar λ) y
+          se expande cada producción a todas las variantes en las que sus
+          símbolos anulables se conservan o se suprimen. Las producciones λ se
+          eliminan; si <code>Σ</code> es anulable, se vuelve a agregar
+          <code>Σ → λ</code>.
+        </p>
+
+        <div class="glc-editor">
+          <textarea
+            id="lambda-grammar"
+            class="pda-textarea pda-code"
+            spellcheck="false"
+            aria-label="Gramática para eliminar producciones lambda"
+          ></textarea>
+
+          <aside class="glc-help">
+            <p>
+              <strong>Paso 1:</strong> <code>ANUL1 = { A / A → λ }</code> y
+              luego se agregan los <code>A</code> cuyas producciones usan solo
+              símbolos ya anulables.
+            </p>
+            <p>
+              <strong>Paso 2:</strong> por cada producción se generan todas las
+              combinaciones de símbolos anulables conservados o suprimidos, sin
+              duplicados.
+            </p>
+            <p>
+              Las producciones unitarias que aparecen como efecto lateral
+              (por ejemplo <code>S → S</code>) se conservan acá: se eliminan en
+              el paso 3.
+            </p>
+          </aside>
+        </div>
+
+        <div class="glc-actions">
+          <button id="lambda-load" class="pda-btn pda-btn-secondary" type="button">
+            Cargar ejemplo
+          </button>
+          <button id="lambda-solve" class="pda-btn pda-btn-primary" type="button">
+            Resolver
+          </button>
+          <button id="lambda-next" class="pda-btn pda-btn-secondary" type="button" disabled>
+            Usar en no generativas →
+          </button>
+        </div>
+
+        <div id="lambda-messages" class="pda-messages glc-messages" aria-live="polite"></div>
+
+        <div id="lambda-results" class="glc-results" hidden>
+          <section class="glc-block">
+            <h3 class="glc-subtitle">Conjuntos ANUL_i</h3>
+            <div id="lambda-anul"></div>
+          </section>
+
+          <section class="glc-block">
+            <h3 class="glc-subtitle">Producción original → producciones generadas</h3>
+            <div id="lambda-table" class="glc-table-wrap"></div>
+          </section>
+
+          <section class="glc-block">
+            <h3 class="glc-subtitle">Resultado</h3>
+            <div id="lambda-final"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         Pestaña 3: producciones no generativas
+         ================================================================= -->
+    <section
+      class="glc-panel"
+      id="panel-nongen"
+      role="tabpanel"
+      aria-labelledby="tab-nongen"
+      data-panel="nongen"
+      hidden
+    >
+      <div class="pda-panel">
+        <h2 class="pda-section-title">
+          <span class="pda-tag">3]</span> eliminación de producciones no generativas
+        </h2>
+
+        <p class="glc-intro">
+          Se construye el autómata finito <code>M(G)</code> con las
+          producciones <code>A → B</code> (A y B no terminales), se calculan
+          <code>Q</code>, <code>I</code> y <code>F</code>, y se reemplazan los
+          caminos simples por nuevos no terminales <code>[X…Y]</code>.
+        </p>
+
+        <div class="glc-editor">
+          <textarea
+            id="nongen-grammar"
+            class="pda-textarea pda-code"
+            spellcheck="false"
+            aria-label="Gramática para eliminar producciones no generativas"
+          ></textarea>
+
+          <aside class="glc-help">
+            <p>
+              <strong>No generativa:</strong> <code>A → B</code> con
+              <code>A, B ∈ N</code>. La producción <code>Σ → A</code> no se
+              considera no generativa.
+            </p>
+            <p>
+              Los caminos simples del autómata se convierten en no terminales
+              nuevos, por ejemplo <code>[ABC]</code>, que cuentan como un solo
+              símbolo.
+            </p>
+          </aside>
+        </div>
+
+        <div class="glc-actions">
+          <button id="nongen-load" class="pda-btn pda-btn-secondary" type="button">
+            Cargar ejemplo
+          </button>
+          <button id="nongen-solve" class="pda-btn pda-btn-primary" type="button">
+            Resolver
+          </button>
+          <button id="nongen-next" class="pda-btn pda-btn-secondary" type="button" disabled>
+            Usar en inútiles →
+          </button>
+        </div>
+
+        <div id="nongen-messages" class="pda-messages glc-messages" aria-live="polite"></div>
+
+        <div id="nongen-results" class="glc-results" hidden>
+          <section class="glc-block">
+            <h3 class="glc-subtitle">Autómata M(G)</h3>
+            <div id="nongen-automaton"></div>
+            <div id="nongen-sets"></div>
+          </section>
+
+          <section class="glc-block">
+            <h3 class="glc-subtitle">Caminos simples y símbolos nuevos</h3>
+            <div id="nongen-paths" class="glc-table-wrap"></div>
+          </section>
+
+          <div class="glc-columns">
+            <section class="glc-block">
+              <h3 class="glc-subtitle">Regla 1: producciones de Σ</h3>
+              <div id="nongen-rule1"></div>
+            </section>
+            <section class="glc-block">
+              <h3 class="glc-subtitle">Regla 2: reemplazos</h3>
+              <div id="nongen-rule2" class="glc-table-wrap"></div>
+            </section>
+          </div>
+
+          <section class="glc-block">
+            <h3 class="glc-subtitle">Resultado</h3>
+            <div id="nongen-final"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pda-footer">
+    <p>
+      Orden recomendado: <code>λ</code> → <code>no generativas</code> →
+      <code>inútiles</code>. Cada paso muestra las iteraciones y los conjuntos
+      acumulados, como en una resolución de parcial.
+    </p>
+  </footer>
+
+  <!-- Módulos propios, en orden de dependencia -->
+  <script src="js/cfg-grammar.js"></script>
+  <script src="js/cfg-useless.js"></script>
+  <script src="js/cfg-lambda.js"></script>
+  <script src="js/cfg-nongen.js"></script>
+  <script src="js/cfg-render.js"></script>
+  <script src="js/cfg-main.js"></script>
+</body>
+</html>
