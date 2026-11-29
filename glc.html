@@ -266,6 +266,12 @@
               considera no generativa.
             </p>
             <p>
+              <code>Q</code> sólo contiene no terminales que participan de
+              <code>A → B</code>. <code>I</code> y <code>F</code> marcan dónde
+              empiezan y terminan las secuencias no generativas; las
+              producciones sin símbolos de <code>Q</code> se conservan.
+            </p>
+            <p>
               Los caminos simples del autómata se convierten en no terminales
               nuevos, por ejemplo <code>[ABC]</code>, que cuentan como un solo
               símbolo.
@@ -301,7 +307,7 @@
 
           <div class="glc-columns">
             <section class="glc-block">
-              <h3 class="glc-subtitle">Regla 1: producciones de Σ</h3>
+              <h3 class="glc-subtitle">Regla 1: producciones conservadas</h3>
               <div id="nongen-rule1"></div>
             </section>
             <section class="glc-block">

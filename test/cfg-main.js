@@ -1,8 +1,8 @@
 /**
  * Smoke test de integración de glc.html + cfg-main.js.
  *
- * Carga el HTML real con jsdom y ejercita las pestañas 1 y 2 (la 3 queda
- * como placeholder en esta pasada).
+ * Carga el HTML real con jsdom y ejercita las tres pestañas, el encadenado
+ * entre pasos y el autómata M(G) dibujado como SVG.
  */
 const fs = require("fs");
 const path = require("path");
@@ -182,11 +182,28 @@ check(
   nongenResult ? JSON.stringify(nongenResult.errors) : "null"
 );
 check(
-  "El resultado tiene el mismo número de producciones que el paso λ",
+  "El resultado de λ conserva Q = { A, B, C } (por C → A y C → B)",
+  nongenResult !== null && nongenResult.Q.join(",") === "A,B,C",
+  nongenResult ? JSON.stringify(nongenResult.Q) : "null"
+);
+check(
+  "La regla 1 conserva Σ → b y Σ → λ",
   nongenResult !== null &&
-    nongenResult.grammar.P.length ===
-      app.steps.lambda.getLastResult().result.P.length,
-  nongenResult ? String(nongenResult.grammar.P.length) : "null"
+    nongenResult.rule1.length === 2 &&
+    nongenResult.rule1.every(
+      (production) =>
+        production.lhs === "Σ" &&
+        (production.rhs.length === 0 || production.rhs.join("") === "b")
+    ),
+  nongenResult
+    ? nongenResult.rule1
+        .map((production) => production.lhs + " → " + production.rhs.join(""))
+        .join(", ")
+    : "null"
+);
+check(
+  "El botón 'Usar en inútiles' está habilitado",
+  document.getElementById("nongen-next").disabled === false
 );
 
 // -------------------------------------------------------------------
@@ -280,23 +297,152 @@ check(
   document.getElementById("nongen-results").hidden === false,
   document.getElementById("nongen-messages").textContent
 );
+const nongenExample = app.steps.nongen.getLastResult();
 check(
-  "Se muestran los conjuntos Q, I y F del autómata",
-  document.getElementById("nongen-sets").textContent.indexOf("Q") !== -1 &&
-    document.getElementById("nongen-sets").textContent.indexOf("I") !== -1 &&
-    document.getElementById("nongen-sets").textContent.indexOf("F") !== -1,
-  document.getElementById("nongen-sets").textContent
+  "Q = { A, B, C }",
+  nongenExample !== null && nongenExample.Q.join(",") === "A,B,C",
+  nongenExample ? JSON.stringify(nongenExample.Q) : "null"
+);
+check(
+  "I = { A, B } y F = { A, C }",
+  nongenExample !== null &&
+    nongenExample.I.join(",") === "A,B" &&
+    nongenExample.F.join(",") === "A,C",
+  nongenExample
+    ? JSON.stringify({ I: nongenExample.I, F: nongenExample.F })
+    : "null"
+);
+check(
+  "Se dibuja el autómata M(G) como SVG",
+  document.querySelectorAll("#nongen-automaton svg.glc-automaton-svg")
+    .length === 1,
+  document.getElementById("nongen-automaton").innerHTML.slice(0, 200)
+);
+check(
+  "El SVG tiene un nodo por cada estado de Q",
+  document.querySelectorAll("#nongen-automaton .glc-state").length === 3,
+  String(document.querySelectorAll("#nongen-automaton .glc-state").length)
 );
 check(
   "Se generan los caminos simples del ejemplo dorado",
   document.getElementById("nongen-paths").textContent.indexOf("[AA]") !== -1 &&
-    document.getElementById("nongen-paths").textContent.indexOf("[ABC]") !== -1,
+    document.getElementById("nongen-paths").textContent.indexOf("[ABC]") !== -1 &&
+    document.getElementById("nongen-paths").textContent.indexOf("[BC]") !== -1,
   document.getElementById("nongen-paths").textContent
 );
 check(
+  "La regla 1 no conserva producciones en el ejemplo dorado",
+  nongenExample !== null && nongenExample.rule1.length === 0,
+  nongenExample ? String(nongenExample.rule1.length) : "null"
+);
+check(
+  "La regla 2 muestra una fila por producción generativa",
+  document.querySelectorAll("#nongen-rule2 tbody tr").length === 5,
+  String(document.querySelectorAll("#nongen-rule2 tbody tr").length)
+);
+check(
   "La gramática resultante incluye los símbolos compuestos",
-  document.getElementById("nongen-final").textContent.indexOf("[AA]") !== -1,
+  document.getElementById("nongen-final").textContent.indexOf("[AA]") !== -1 &&
+    document.getElementById("nongen-final").textContent.indexOf("[ABC]") !== -1,
   document.getElementById("nongen-final").textContent
+);
+
+click(document.getElementById("nongen-next"));
+check(
+  "El botón 'Usar en inútiles' activa la pestaña 1",
+  app.getActiveTab() === "useless" && panelUseless.hidden === false
+);
+check(
+  "La gramática resultante se copió al editor de inútiles",
+  document.getElementById("useless-grammar").value.indexOf("[ABC]") !== -1,
+  document.getElementById("useless-grammar").value
+);
+check(
+  "La pestaña 1 resolvió la gramática recibida",
+  document.getElementById("useless-results").hidden === false,
+  document.getElementById("useless-messages").textContent
+);
+
+// -------------------------------------------------------------------
+section("Autómata M(G): los no terminales iniciales y Q se ven en el SVG");
+
+function svgStateLabels(selector) {
+  return Array.from(document.querySelectorAll(selector)).map(function (node) {
+    return node.querySelector(".glc-state-label").textContent;
+  });
+}
+
+click(document.getElementById("tab-nongen"));
+document.getElementById("nongen-grammar").value = `Σ → S
+S → 0S | T1 | Y
+T → X
+X → 0S | Y | 1
+Y → X`;
+click(document.getElementById("nongen-solve"));
+
+const user1Ui = app.steps.nongen.getLastResult();
+check(
+  "Gramática 1: T queda en I porque aparece con contexto en S → T1",
+  user1Ui !== null && user1Ui.I.join(",") === "S,T",
+  user1Ui ? JSON.stringify(user1Ui.I) : "null"
+);
+check(
+  "Gramática 1: el SVG marca S y T como estados iniciales",
+  svgStateLabels("#nongen-automaton .glc-state-initial").sort().join(",") ===
+    "S,T",
+  svgStateLabels("#nongen-automaton .glc-state-initial").join(",")
+);
+check(
+  "Gramática 1: el SVG muestra los cuatro estados de Q",
+  svgStateLabels("#nongen-automaton .glc-state").sort().join(",") ===
+    "S,T,X,Y",
+  svgStateLabels("#nongen-automaton .glc-state").join(",")
+);
+
+document.getElementById("nongen-grammar").value = `Σ → A | Y
+A → B | BaT | b
+B → C | aBa
+C → A | Aa
+T → a
+Y → Y | 1 | Z
+Z → AY`;
+click(document.getElementById("nongen-solve"));
+
+const user2Ui = app.steps.nongen.getLastResult();
+check(
+  "Gramática 2: Q no incluye a T",
+  user2Ui !== null && user2Ui.Q.join(",") === "A,B,C,Y,Z",
+  user2Ui ? JSON.stringify(user2Ui.Q) : "null"
+);
+check(
+  "Gramática 2: I = { A, B, Y } y el SVG los marca como iniciales",
+  user2Ui !== null &&
+    user2Ui.I.join(",") === "A,B,Y" &&
+    svgStateLabels("#nongen-automaton .glc-state-initial").sort().join(",") ===
+      "A,B,Y",
+  user2Ui
+    ? JSON.stringify({
+        I: user2Ui.I,
+        svg: svgStateLabels("#nongen-automaton .glc-state-initial"),
+      })
+    : "null"
+);
+check(
+  "Gramática 2: T no aparece como estado del autómata",
+  svgStateLabels("#nongen-automaton .glc-state").indexOf("T") === -1,
+  svgStateLabels("#nongen-automaton .glc-state").join(",")
+);
+check(
+  "Gramática 2: T → a se conserva y no se genera [TT]",
+  user2Ui !== null &&
+    user2Ui.rule1.some(
+      (production) =>
+        production.lhs === "T" && production.rhs.join("") === "a"
+    ) &&
+    document.getElementById("nongen-final").textContent.indexOf("[TT]") === -1,
+  user2Ui
+    ? document.getElementById("nongen-rule1").textContent
+    : "null"
 );
 
 console.log(`\n${passed} pasaron, ${failed} fallaron.`);

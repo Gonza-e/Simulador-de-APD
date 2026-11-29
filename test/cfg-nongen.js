@@ -3,6 +3,11 @@
  *
  * Dorado principal: Ej. 6 del apunte, con 15 producciones y los símbolos
  * [AA], [AC], [ABC] y [BC].
+ *
+ * Las definiciones siguen el apunte SSL3, sección 2.2.4:
+ *   Q = no terminales que participan de producciones A → B.
+ *   I = Q alcanzables desde Σ → A o que aparecen con contexto (αβ ≠ λ).
+ *   F = Q con una producción A → β donde β ∉ N.
  */
 const CFG = require("../js/cfg-grammar.js");
 const CFGNongen = require("../js/cfg-nongen.js");
@@ -46,10 +51,6 @@ function pathSymbols(result) {
 
 function findPath(result, symbol) {
   return result.paths.find((path) => path.symbol === symbol);
-}
-
-function findRule2Group(result, symbol) {
-  return result.rule2Groups.find((group) => group.symbol === symbol);
 }
 
 // ===================================================================
@@ -107,13 +108,8 @@ check(
 );
 
 check(
-  "Regla 1: Σ → [AA] | [AC] | [ABC] | [BC]",
-  sameSet(texts(result6.rule1), [
-    "Σ → [AA]",
-    "Σ → [AC]",
-    "Σ → [ABC]",
-    "Σ → [BC]",
-  ]),
+  "Regla 1: no se conserva ninguna producción (todas contienen Q)",
+  result6.rule1.length === 0,
   format(texts(result6.rule1))
 );
 
@@ -136,35 +132,58 @@ check(
   result6.resultText
 );
 
-const groupAA6 = findRule2Group(result6, "[AA]");
+const groupA = result6.rule2Groups.find(
+  (group) => CFG.formatProduction(group.original) === "Σ → A"
+);
 check(
-  "[AA] genera a[BC] y b",
-  groupAA6 &&
-    groupAA6.groups.length === 2 &&
-    sameSet(
-      groupAA6.groups[0].generated.map((entry) => CFG.formatRhs(entry.rhs)),
-      ["a[BC]"]
-    ) &&
-    sameSet(
-      groupAA6.groups[1].generated.map((entry) => CFG.formatRhs(entry.rhs)),
-      ["b"]
-    ),
-  groupAA6 ? format(groupAA6) : "sin grupo"
+  "Σ → A genera Σ → [AA] | [AC] | [ABC]",
+  groupA &&
+    sameSet(texts(groupA.generated), [
+      "Σ → [AA]",
+      "Σ → [AC]",
+      "Σ → [ABC]",
+    ]),
+  groupA ? format(texts(groupA.generated)) : "sin grupo"
 );
 
-["[AC]", "[ABC]", "[BC]"].forEach(function (symbol) {
-  const group = findRule2Group(result6, symbol);
-  check(
-    symbol + " genera las tres variantes de C → Aa",
-    group &&
-      group.groups.length === 1 &&
-      sameSet(
-        group.groups[0].generated.map((entry) => CFG.formatRhs(entry.rhs)),
-        ["[AA]a", "[AC]a", "[ABC]a"]
-      ),
-    group ? format(group) : "sin grupo"
-  );
-});
+const groupB = result6.rule2Groups.find(
+  (group) => CFG.formatProduction(group.original) === "Σ → B"
+);
+check(
+  "Σ → B genera Σ → [BC]",
+  groupB && sameSet(texts(groupB.generated), ["Σ → [BC]"]),
+  groupB ? format(texts(groupB.generated)) : "sin grupo"
+);
+
+const groupC = result6.rule2Groups.find(
+  (group) => CFG.formatProduction(group.original) === "C → Aa"
+);
+check(
+  "C → Aa genera las nueve combinaciones (3 caminos × 3 caminos)",
+  groupC &&
+    groupC.generated.length === 9 &&
+    sameSet(texts(groupC.generated), [
+      "[AC] → [AA]a",
+      "[AC] → [AC]a",
+      "[AC] → [ABC]a",
+      "[ABC] → [AA]a",
+      "[ABC] → [AC]a",
+      "[ABC] → [ABC]a",
+      "[BC] → [AA]a",
+      "[BC] → [AC]a",
+      "[BC] → [ABC]a",
+    ]),
+  groupC ? format(texts(groupC.generated)) : "sin grupo"
+);
+
+check(
+  "A → b se reescribe como [AA] → b (A ∈ F)",
+  result6.rule2Groups.some(
+    (group) =>
+      CFG.formatProduction(group.original) === "A → b" &&
+      sameSet(texts(group.generated), ["[AA] → b"])
+  )
+);
 
 check(
   "N del resultado: [AA], [ABC], [AC], [BC]",
@@ -194,23 +213,48 @@ const noUnits = CFG.parse("Σ → aA\nA → b");
 const noUnitsResult = CFGNongen.analyze(noUnits);
 
 check("El análisis es válido", noUnitsResult.ok === true);
+check("Q = ∅", noUnitsResult.Q.length === 0);
 check("I = ∅", noUnitsResult.I.length === 0);
-check("F = { A }", sameSet(noUnitsResult.F, ["A"]));
+check("F = ∅", noUnitsResult.F.length === 0);
+check("No hay caminos", noUnitsResult.paths.length === 0);
 check(
-  "Se genera el camino vacío [AA]",
-  sameSet(pathSymbols(noUnitsResult), ["[AA]"])
+  "Regla 1 conserva las dos producciones",
+  sameSet(texts(noUnitsResult.rule1), ["Σ → aA", "A → b"]),
+  format(texts(noUnitsResult.rule1))
 );
 check(
-  "El resultado es Σ→a[AA]; [AA]→b",
-  noUnitsResult.resultText === "Σ → a[AA]\n[AA] → b",
+  "El resultado es la misma gramática",
+  noUnitsResult.resultText === "Σ → aA\nA → b",
   noUnitsResult.resultText
 );
 check(
   "Se avisa que no había producciones no generativas",
   noUnitsResult.warnings.some(
-    (warning) => warning.message.indexOf("no tiene producciones no generativas") !== -1
+    (warning) =>
+      warning.message.indexOf("no tiene producciones no generativas") !== -1
   ),
   format(noUnitsResult.warnings)
+);
+
+// ===================================================================
+section("Regla 1: una producción sin símbolos de Q se conserva");
+
+const keep = CFG.parse("Σ → A | T\nA → B\nB → a\nT → b");
+const keepResult = CFGNongen.analyze(keep);
+
+check("El análisis es válido", keepResult.ok === true, format(keepResult.errors));
+check("Q = { A, B }", sameSet(keepResult.Q, ["A", "B"]), format(keepResult.Q));
+check("I = { A }", sameSet(keepResult.I, ["A"]), format(keepResult.I));
+check("F = { B }", sameSet(keepResult.F, ["B"]), format(keepResult.F));
+check(
+  "Regla 1 conserva Σ → T y T → b (no contienen símbolos de Q)",
+  sameSet(texts(keepResult.rule1), ["Σ → T", "T → b"]),
+  format(texts(keepResult.rule1))
+);
+check(
+  "El resultado conserva las producciones sin Q y transforma el resto",
+  keepResult.resultText === "Σ → T | [AB]\nT → b\n[AB] → a",
+  keepResult.resultText
 );
 
 // ===================================================================
@@ -220,7 +264,8 @@ const mixed = CFG.parse("Σ → aA | B\nA → b\nB → A");
 const mixedResult = CFGNongen.analyze(mixed);
 
 check("El análisis es válido", mixedResult.ok === true);
-check("I = { B }", sameSet(mixedResult.I, ["B"]));
+check("Q = { A, B }", sameSet(mixedResult.Q, ["A", "B"]));
+check("I = { A, B }", sameSet(mixedResult.I, ["A", "B"]));
 check("F = { A }", sameSet(mixedResult.F, ["A"]));
 check(
   "Caminos: [AA] y [BA]",
@@ -228,33 +273,67 @@ check(
   format(pathSymbols(mixedResult))
 );
 check(
-  "Regla 1: Σ → [BA]",
-  sameSet(texts(mixedResult.rule1), ["Σ → [BA]"]),
-  format(texts(mixedResult.rule1))
+  "Σ → aA se reescribe como Σ → a[AA]",
+  mixedResult.rule2Groups.some(
+    (group) =>
+      CFG.formatProduction(group.original) === "Σ → aA" &&
+      sameSet(texts(group.generated), ["Σ → a[AA]"])
+  )
 );
 check(
-  "La producción Σ→aA se conserva como Σ→a[AA]",
+  "Σ → B se reescribe como Σ → [BA]",
+  mixedResult.rule2Groups.some(
+    (group) =>
+      CFG.formatProduction(group.original) === "Σ → B" &&
+      sameSet(texts(group.generated), ["Σ → [BA]"])
+  )
+);
+check(
+  "A → b se reescribe con los dos caminos que terminan en A",
   mixedResult.resultText ===
-    "Σ → [BA] | a[AA]\n[AA] → b\n[BA] → b",
+    "Σ → a[AA] | [BA]\n[AA] → b\n[BA] → b",
   mixedResult.resultText
 );
 
 // ===================================================================
-section("Producto cartesiano con dos no terminales en el lado derecho");
+section("Producto cartesiano con dos no terminales de Q en el lado derecho");
 
-const product = CFG.parse("Σ → AB\nA → a\nB → b");
+const product = CFG.parse(`Σ → AB
+A → C | a
+B → D | b
+C → a
+D → b`);
 const productResult = CFGNongen.analyze(product);
 
-check("El análisis es válido", productResult.ok === true);
+check("El análisis es válido", productResult.ok === true, format(productResult.errors));
 check(
-  "Caminos: [AA] y [BB]",
-  sameSet(pathSymbols(productResult), ["[AA]", "[BB]"]),
+  "Q = { A, B, C, D }",
+  sameSet(productResult.Q, ["A", "B", "C", "D"]),
+  format(productResult.Q)
+);
+check(
+  "I = { A, B }",
+  sameSet(productResult.I, ["A", "B"]),
+  format(productResult.I)
+);
+check(
+  "F = { A, B, C, D }",
+  sameSet(productResult.F, ["A", "B", "C", "D"]),
+  format(productResult.F)
+);
+check(
+  "Caminos: [AA], [AC], [BB] y [BD]",
+  sameSet(pathSymbols(productResult), ["[AA]", "[AC]", "[BB]", "[BD]"]),
   format(pathSymbols(productResult))
 );
 check(
-  "La producción Σ→AB se reemplaza por Σ→[AA][BB]",
+  "Σ → AB genera el producto cartesiano de los caminos",
   productResult.resultText ===
-    "Σ → [AA][BB]\n[AA] → a\n[BB] → b",
+    "Σ → [AA][BB] | [AA][BD] | [AC][BB] | [AC][BD]\n" +
+      "[AA] → a\n" +
+      "[BB] → b\n" +
+      "[AC] → a\n" +
+      "[BD] → b",
   productResult.resultText
 );
 
@@ -341,7 +420,7 @@ check(
 // ===================================================================
 section("Símbolos compuestos que no se pueden renombrar");
 
-const nested = CFG.parse("Σ → [AA]\n[AA] → a");
+const nested = CFG.parse("Σ → [AA]\n[AA] → B\nB → a");
 const nestedResult = CFGNongen.analyze(nested);
 
 check("Se detecta el conflicto de notación", nestedResult.ok === false);
@@ -350,6 +429,121 @@ check(
   nestedResult.errors.length === 1 &&
     nestedResult.errors[0].message.indexOf("corchetes") !== -1,
   format(nestedResult.errors)
+);
+check(
+  "Se conservan Q, I y F para la traza del error",
+  sameSet(nestedResult.Q, ["[AA]", "B"]) &&
+    sameSet(nestedResult.I, ["[AA]"]) &&
+    sameSet(nestedResult.F, ["B"]),
+  format({ Q: nestedResult.Q, I: nestedResult.I, F: nestedResult.F })
+);
+
+// ===================================================================
+section("Gramática del usuario 1: T debe quedar como estado inicial");
+
+const user1 = CFG.parse(`Σ → S
+S → 0S | T1 | Y
+T → X
+X → 0S | Y | 1
+Y → X`);
+const user1Result = CFGNongen.analyze(user1);
+
+check("El análisis es válido", user1Result.ok === true, format(user1Result.errors));
+check(
+  "Q = { S, T, X, Y }",
+  sameSet(user1Result.Q, ["S", "T", "X", "Y"]),
+  format(user1Result.Q)
+);
+check(
+  "I = { S, T } (T aparece con contexto en S → T1)",
+  sameSet(user1Result.I, ["S", "T"]),
+  format(user1Result.I)
+);
+check(
+  "F = { S, X }",
+  sameSet(user1Result.F, ["S", "X"]),
+  format(user1Result.F)
+);
+check(
+  "Caminos: [SS], [SYX] y [TX]",
+  sameSet(pathSymbols(user1Result), ["[SS]", "[SYX]", "[TX]"]),
+  format(pathSymbols(user1Result))
+);
+check(
+  "La gramática resultante es la esperada",
+  user1Result.resultText ===
+    "Σ → [SS] | [SYX]\n" +
+      "[SS] → 0[SS] | 0[SYX] | [TX]1\n" +
+      "[SYX] → 0[SS] | 0[SYX] | 1\n" +
+      "[TX] → 0[SS] | 0[SYX] | 1",
+  user1Result.resultText
+);
+
+// ===================================================================
+section("Gramática del usuario 2: T → a se conserva y T no entra en Q");
+
+const user2 = CFG.parse(`Σ → A | Y
+A → B | BaT | b
+B → C | aBa
+C → A | Aa
+T → a
+Y → Y | 1 | Z
+Z → AY`);
+const user2Result = CFGNongen.analyze(user2);
+
+check("El análisis es válido", user2Result.ok === true, format(user2Result.errors));
+check(
+  "Q = { A, B, C, Y, Z } (T no participa de producciones A → B)",
+  sameSet(user2Result.Q, ["A", "B", "C", "Y", "Z"]),
+  format(user2Result.Q)
+);
+check(
+  "I = { A, B, Y }",
+  sameSet(user2Result.I, ["A", "B", "Y"]),
+  format(user2Result.I)
+);
+check(
+  "F = { A, B, C, Y, Z } (T no es final)",
+  sameSet(user2Result.F, ["A", "B", "C", "Y", "Z"]),
+  format(user2Result.F)
+);
+check(
+  "T no aparece en el autómata M(G)",
+  user2Result.Q.indexOf("T") === -1 &&
+    user2Result.I.indexOf("T") === -1 &&
+    user2Result.F.indexOf("T") === -1
+);
+check(
+  "Regla 1 conserva exactamente T → a",
+  sameSet(texts(user2Result.rule1), ["T → a"]),
+  format(texts(user2Result.rule1))
+);
+check(
+  "No se genera ningún símbolo [TT]",
+  pathSymbols(user2Result).indexOf("[TT]") === -1,
+  format(pathSymbols(user2Result))
+);
+check(
+  "La gramática resultante conserva T → a",
+  user2Result.resultText.split("\n")[0] === "T → a",
+  user2Result.resultText
+);
+check(
+  "La gramática resultante incluye los caminos [BCA] y [YZ]",
+  pathSymbols(user2Result).indexOf("[BCA]") !== -1 &&
+    pathSymbols(user2Result).indexOf("[YZ]") !== -1,
+  format(pathSymbols(user2Result))
+);
+check(
+  "N del resultado incluye T pero no Z",
+  user2Result.result.N.indexOf("T") !== -1 &&
+    user2Result.result.N.indexOf("Z") === -1,
+  format(user2Result.result.N)
+);
+check(
+  "El resultado se vuelve a parsear",
+  CFG.parse(user2Result.resultText).ok === true,
+  format(CFG.parse(user2Result.resultText).errors)
 );
 
 // ===================================================================
