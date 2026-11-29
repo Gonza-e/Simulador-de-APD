@@ -1,12 +1,14 @@
 # Simuladores de Sintaxis y Semántica de Lenguajes
 
-Este repositorio reúne dos simuladores web para la materia Sintaxis y
+Este repositorio reúne tres herramientas web para la materia Sintaxis y
 Semántica de Lenguajes:
 
 - **Simulador de Autómatas Push-Down (APD)** — notación `scan` / `write` /
   `read` de la Unidad IV, con edición gráfica del autómata.
 - **Simulador CYK** — algoritmo Cocke-Younger-Kasami para gramáticas en
   Forma Normal de Chomsky (FNC), con tabla triangular y traza por celda.
+- **Transformaciones de GLC** — eliminación de producciones inútiles, λ y
+  no generativas, con la traza de cada iteración.
 
 ## Uso (GitHub Pages / cualquier hosting estático)
 
@@ -16,9 +18,10 @@ Pages (la raíz del sitio muestra ese mismo menú).
 
 ## Pantallas
 
-- `index.html` — menú inicial con las dos tarjetas de acceso.
+- `index.html` — menú inicial con las tres tarjetas de acceso.
 - `apd.html` — simulador de APD.
 - `cyk.html` — simulador CYK.
+- `glc.html` — transformaciones de GLC.
 
 ## Simulador de APD
 
@@ -116,14 +119,98 @@ fila 6: Z
   motivo. **No** se convierte automáticamente a FNC.
 - Un no terminal usado pero sin producciones genera un aviso, no un error.
 
+## Transformaciones de GLC
+
+La pantalla `glc.html` trabaja con gramáticas libres de contexto generales
+(no hace falta que estén en FNC) y muestra cada transformación paso a paso,
+como en una resolución de parcial. Cada pestaña tiene su propio editor, su
+ejemplo y su botón **Resolver**.
+
+### Entrada
+
+Una producción por línea. Se aceptan `→` y `->`, alternativas con `|`, y
+`λ`, `lambda` o `ε` para la cadena vacía. `Σ` (o `Sigma`) es el símbolo
+distinguido. Convención: mayúscula = no terminal; el resto = terminal.
+
+Los no terminales compuestos que genera la transformación de no generativas
+se escriben entre corchetes (`[ABC]`) y cuentan como un solo símbolo; el
+parser los reconoce y el texto se puede volver a leer sin perder información.
+
+### Pestaña 1 — Producciones inútiles
+
+Doble marcado del apunte (2.2.3):
+
+- **Marcado T**: `P0 = N0 = ∅`,
+  `P(i+1) = { A → α ∈ P / α ∈ (N_i ∪ T)* }` y
+  `N(i+1) = { A / A → α ∈ P(i+1) }`, hasta el punto fijo. `P_T` y `N_T`
+  son el resultado.
+- **Marcado Σ**: `Q1 = { Σ → α ∈ P_T }` y
+  `Q(i+1) = Q_i ∪ { A → α ∈ P_T / existe B → βAγ ∈ Q_i }`, hasta el punto
+  fijo. `P_Σ` es la gramática útil.
+- Si `Σ ∉ N_T`, entonces `L(G) = ∅` y la gramática resultante es vacía.
+
+La tabla muestra cada producción con la primera iteración en que se marcó
+(`T1`, `T2`…, `Σ1`, `Σ2`… o `—`) y las inútiles en gris. Al costado se
+listan los conjuntos acumulados `T_i`, `N_i`, `Σ_i` y `M_i`.
+
+Ejemplo del apunte:
+
+```
+Σ → S
+S → AB
+S → aS
+S → a
+B → Sb
+C → aC
+```
+
+Resultado: `Σ → S`, `S → aS`, `S → a` (útiles); `S → AB`, `B → Sb`,
+`C → aC` (inútiles).
+
+### Pestaña 2 — Producciones λ
+
+Algoritmo del apunte (2.2.6):
+
+- `ANUL1 = { A / A → λ }` y
+  `ANUL(i+1) = ANUL_i ∪ { A / A → α, α ∈ (ANUL_i)* }`, hasta el punto fijo.
+  Cada no terminal nuevo queda justificado por la producción que lo agregó.
+- Por cada producción `A → X1…Xn` se generan todas las variantes donde cada
+  `Xi` anulable se conserva o se suprime (sin duplicados). Se eliminan las
+  producciones λ y las variantes que quedarían como `A → λ`. Si `Σ ∈ ANUL`
+  se agrega `Σ → λ`.
+- Las producciones unitarias que aparecen como efecto lateral (por ejemplo
+  `S → S` al suprimir una `S` de `SS`) **no** se eliminan acá: se avisa que
+  corresponde el paso 3.
+
+La pestaña muestra los conjuntos `ANUL_i`, la tabla
+"producción original → producciones generadas" (con las λ tachadas) y la
+gramática resultante.
+
+### Pestaña 3 — Producciones no generativas
+
+En la primera pasada esta pestaña queda como placeholder: el editor y el
+ejemplo ya están, y la pestaña 2 puede dejarle la gramática resultante. La
+implementación completa (autómata `M(G)`, `Q`/`I`/`F`, caminos simples y
+reemplazos `[X…Y]`) se agrega en la pasada siguiente.
+
+### Encadenado de pasos
+
+El botón **Usar en …** pasa el resultado al paso siguiente sólo cuando hay
+un resultado válido. El orden recomendado es **λ → no generativas →
+inútiles**. El paso se hace con la representación estructurada (no se
+re-parsea el texto entre pasos); el editor del paso destino se actualiza
+para poder inspeccionar la gramática.
+
 ## Estructura
 
 - `index.html` — menú inicial
 - `apd.html` — página del simulador de APD
 - `cyk.html` — página del simulador CYK
+- `glc.html` — página de transformaciones de GLC
 - `css/style.css` — estilos generales y del APD
 - `css/menu.css` — estilos del menú inicial
 - `css/cyk.css` — estilos del simulador CYK
+- `css/glc.css` — estilos de las transformaciones de GLC
 - `js/parser.js` — traduce la notación del APD (`q] scan (a,2) (b,3)`) al modelo de datos
 - `js/simulator.js` — motor de simulación no determinística (BFS de configuraciones)
 - `js/graph-model.js` — conversión pura modelo <-> elementos de Cytoscape
@@ -138,6 +225,11 @@ fila 6: Z
 - `js/cyk-grammar.js` — parser y validador de gramáticas en FNC
 - `js/cyk-render.js` — tabla triangular, veredicto y detalle de celdas
 - `js/cyk-main.js` — integra la pantalla CYK
+- `js/cfg-grammar.js` — parser genérico de GLC (producciones, λ y `[X…Y]`)
+- `js/cfg-useless.js` — marcado T y marcado Σ con trazas acumuladas
+- `js/cfg-lambda.js` — cálculo de ANUL y expansión de producciones λ
+- `js/cfg-render.js` — tablas, conjuntos y gramáticas resultantes de GLC
+- `js/cfg-main.js` — integra la pantalla de transformaciones de GLC
 
 ## Tests (opcional, para desarrollo)
 
@@ -146,7 +238,8 @@ npm install
 for f in test/*.js; do node "$f"; done
 ```
 
-502 tests en total, cubriendo parser y simulador del APD, editor gráfico
+691 tests en total, cubriendo parser y simulador del APD, editor gráfico
 (headless), geometría de curvas, lógica de testing, el núcleo y el parser
-de gramáticas del CYK, y smoke tests de integración de `apd.html` +
-`main.js` y `cyk.html` + `cyk-main.js`.
+de gramáticas del CYK, el parser de GLC y las transformaciones de inútiles
+y λ, y smoke tests de integración de `apd.html` + `main.js`,
+`cyk.html` + `cyk-main.js` y `glc.html` + `cfg-main.js`.
