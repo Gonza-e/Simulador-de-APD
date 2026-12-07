@@ -1,6 +1,6 @@
 # Simuladores de Sintaxis y Semántica de Lenguajes
 
-Este repositorio reúne cinco herramientas web para la materia Sintaxis y
+Este repositorio reúne seis herramientas web para la materia Sintaxis y
 Semántica de Lenguajes:
 
 - **Simulador de Autómatas Push-Down (APD)** — notación `scan` / `write` /
@@ -14,6 +14,8 @@ Semántica de Lenguajes:
   espejada y comprobación de equivalencia.
 - **APD → GLC** — construcción de una gramática libre de contexto a partir
   de un APD propio, aplicando las seis reglas de la Tabla 2.
+- **Autómatas finitos** — conversión de un AEF-λ a un AEF no determinístico
+  por el método de 3 tablas, con λ-clausura y diagramas.
 
 ## Uso (GitHub Pages / cualquier hosting estático)
 
@@ -23,12 +25,13 @@ Pages (la raíz del sitio muestra ese mismo menú).
 
 ## Pantallas
 
-- `index.html` — menú inicial con las cinco tarjetas de acceso.
+- `index.html` — menú inicial con las seis tarjetas de acceso.
 - `apd.html` — simulador de APD.
 - `cyk.html` — simulador CYK.
 - `glc.html` — transformaciones de GLC.
 - `gr.html` — gramáticas regulares (lineal por derecha ↔ por izquierda).
 - `apd-glc.html` — construcción de una GLC a partir de un APD propio.
+- `fa.html` — conversión de AEF-λ a AEFND.
 
 ## Simulador de APD
 
@@ -230,6 +233,45 @@ inútiles**. El paso se hace con la representación estructurada (no se
 re-parsea el texto entre pasos); el editor del paso destino se actualiza
 para poder inspeccionar la gramática.
 
+## Autómatas finitos
+
+La pantalla `fa.html` convierte un AEF-λ en un AEF no determinístico con el
+método de 3 tablas del apunte (SSL2, Unidad III, II.1.4 y II.1.5).
+
+### Entrada
+
+Una transición por línea:
+
+```
+A, 1 -> A
+A, λ -> B
+B, 0 -> C
+I = {A, D}
+F = {B}
+```
+
+Acepta `->` o `→`, varios destinos separados por coma (`A, a -> B, C`) y
+`λ`, `lambda` o `ε` para la transición vacía. Los estados son identificadores
+alfanuméricos y cada símbolo es un solo carácter alfanumérico.
+
+### Método
+
+- **λ-clausura** de cada estado por punto fijo. Las líneas se muestran como
+  `λ[A] = {A} U λ[B] = {A,B,C}`; si el orden de aparición difiere del ordenado
+  se agrega `= {B,C,D}`, y con ciclos λ se muestra el conjunto calculado con la
+  nota `ciclo λ: A → B → A`.
+- **Tabla 1** — transiciones directas del AEF-λ (`q | símbolos | λ | λ[] | F`).
+  La columna `F` ya es `F' = { q / λ[q] ∩ F ≠ ∅ }`.
+- **Tabla 2** — `P(λ[q], s)`: unión de `P(r, s)` para cada `r ∈ λ[q]`.
+- **Tabla 3** — `P'(q, s) = λ[Tabla 2]`, la tabla de transiciones del AEFND.
+  Los estados y los iniciales no cambian (`I' = I`).
+- Un desplegable muestra el detalle celda a celda:
+  `λ[P(λ[A],1)] = λ[P({A,B,C},1)] = λ[A] = {A,B,C}`.
+- Se generan notas dinámicas cuando algún estado pasa a ser final y cuando
+  algún estado no tiene transiciones λ.
+
+La página incluye el diagrama del AEF-λ original (aristas λ distinguidas) y el
+del AEFND resultante, con los cuatro ejemplos de la cátedra precargados.
 ## Gramáticas regulares
 
 La pantalla `gr.html` convierte una gramática lineal por derecha en una
@@ -345,6 +387,7 @@ apunte.
 - `css/glc.css` — estilos de las transformaciones de GLC
 - `css/gr.css` — estilos de gramáticas regulares
 - `css/apdglc.css` — estilos de APD → GLC
+- `css/fa.css` — estilos de la conversión AEF-λ → AEFND
 - `js/parser.js` — traduce la notación del APD (`q] scan (a,2) (b,3)`) al modelo de datos
 - `js/simulator.js` — motor de simulación no determinística (BFS de configuraciones)
 - `js/graph-model.js` — conversión pura modelo <-> elementos de Cytoscape
@@ -371,6 +414,12 @@ apunte.
 - `js/apdglc.js` — Tabla 2: B, N y producción de las seis reglas a partir del modelo del APD
 - `js/apdglc-render.js` — instrucciones impropias, B/N/L(M), reglas y gramática resultante
 - `js/apdglc-main.js` — integra la pantalla APD → GLC
+- `js/fa-model.js` — modelo compartido de autómata finito (Q, Σ, δ, I, F)
+- `js/fa-parser.js` — parser del formato de texto de AEF / AEF-λ
+- `js/fa-lambda.js` — λ-clausura, Tablas 1/2/3, F' y AEFND resultante
+- `js/fa-render.js` — tablas, notas, detalle celda a celda y diagramas
+- `js/fa-main.js` — integra la pantalla AEF-λ → AEFND
+- `js/svg-automaton.js` — dibujo SVG compartido de autómatas finitos
 
 ## Tests (opcional, para desarrollo)
 
@@ -379,10 +428,12 @@ npm install
 for f in test/*.js; do node "$f"; done
 ```
 
-957 tests en total, cubriendo parser y simulador del APD, editor gráfico
+1108 tests en total, cubriendo parser y simulador del APD, editor gráfico
 (headless), geometría de curvas, lógica de testing, el núcleo y el parser
 de gramáticas del CYK, el parser de GLC y las transformaciones de inútiles,
 λ y no generativas, la conversión entre gramáticas lineales por derecha e
-izquierda, la construcción de GLC a partir de un APD propio (Tabla 2), y
-smoke tests de integración de `apd.html` + `main.js`,
-`cyk.html` + `cyk-main.js` y `glc.html` + `cfg-main.js`.
+izquierda, la construcción de GLC a partir de un APD propio (Tabla 2), el
+parser y el núcleo de AEF-λ → AEFND (incluida la equivalencia M ≡ M' sobre
+strings de longitud ≤ 6) y smoke tests de integración de `apd.html` +
+`main.js`, `cyk.html` + `cyk-main.js`, `glc.html` + `cfg-main.js` y
+`fa.html` + `fa-main.js`.

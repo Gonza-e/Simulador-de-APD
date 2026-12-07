@@ -2,12 +2,13 @@
 Web estática en HTML/CSS/JS plano, sin build. Se despliega en GitHub Pages.
 
 ## Mapa (leer solo lo que toque la tarea)
-- index.html : hoy es el simulador de APD; tras `prompts/01-menu.md` pasa a ser el menú inicial
+- index.html : menú inicial con acceso a los simuladores
 - apd.html + js/{parser,simulator,graph-model,graph-editor,curve-geometry,test-runner,tree-layout,tree-render,examples,main}.js : simulador de APD
 - cyk.html + js/cyk*.js : algoritmo CYK (se crea con `prompts/02-cyk.md`)
 - glc.html + js/cfg-*.js : transformaciones de GLC: inútiles, λ, no generativas (se crea con `prompts/03` y `prompts/04`)
 - gr.html + js/gr-*.js : gramáticas regulares, conversión lineal derecha ↔ izquierda
 - apd-glc.html + js/apdglc*.js : construcción de GLC a partir de un APD propio (Tabla 2 de SSL3)
+- fa.html + js/fa-*.js : conversión AEF-λ → AEFND (3 tablas; diagramas con js/svg-automaton.js)
 - docs/ : algoritmo + ejemplos dorados del apunte SSL3, un archivo por módulo (leer SOLO el del módulo en curso)
 - prompts/ : prompts por etapa (no leer salvo que se pida)
 - test/*.js : un archivo de tests por módulo

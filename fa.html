@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AEF-λ → AEFND · Método de 3 tablas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+  rel="stylesheet"
+/>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/fa.css" />
+</head>
+<body>
+  <header class="pda-header">
+    <div class="pda-header-title">
+      <span class="pda-brand-mark">AF]</span>
+      <div>
+        <h1>AEF-λ → AEF no determinístico</h1>
+        <p class="pda-subtitle">método de 3 tablas · λ-clausura · según el apunte</p>
+      </div>
+    </div>
+    <div class="pda-header-actions">
+      <a class="pda-back-link" href="index.html">← Volver al menú</a>
+    </div>
+  </header>
+
+  <main class="pda-main fa-main">
+    <div class="pda-panel">
+      <h2 class="pda-section-title">
+        <span class="pda-tag">1]</span> autómata de entrada
+      </h2>
+
+      <p class="fa-intro">
+        Se calcula la λ-clausura de cada estado, la tabla
+        <code>P(λ[q], s)</code> y la tabla <code>P'(q, s) = λ[P(λ[q], s)]</code>.
+        El AEFND resultante conserva los estados y los iniciales; los finales se
+        recalculan con <code>F' = { q / λ[q] ∩ F ≠ ∅ }</code>.
+      </p>
+
+      <div class="fa-editor">
+        <textarea
+          id="fa-source"
+          class="pda-textarea pda-code"
+          spellcheck="false"
+          aria-label="Autómata finito con transiciones lambda"
+        ></textarea>
+
+        <aside class="fa-help">
+          <p>
+            <strong>Entrada:</strong> una transición por línea,
+            <code>A, a -&gt; B</code> o con varios destinos
+            <code>A, a -&gt; B, C</code>. Acepta <code>-&gt;</code> o
+            <code>→</code>.
+          </p>
+          <p>
+            La transición vacía se escribe <code>λ</code>,
+            <code>lambda</code> o <code>ε</code>. Después van
+            <code>I = {A}</code> y <code>F = {C}</code>.
+          </p>
+          <p>
+            Estados = identificadores alfanuméricos. Símbolos = un solo carácter
+            alfanumérico (letra o dígito).
+          </p>
+        </aside>
+      </div>
+
+      <div class="fa-actions">
+        <label class="fa-example-label" for="fa-example">Ejemplo</label>
+        <select id="fa-example" class="pda-select fa-example">
+          <option value="1">Ejemplo 1 — dos iniciales (cátedra)</option>
+          <option value="2">Ejemplo 2 — alfabeto a/b (cátedra)</option>
+          <option value="3">Ejemplo 3 — a*b*c* con 1, 2, 3</option>
+          <option value="4">Ejemplo 4 — parcial 10p.1</option>
+        </select>
+        <button id="fa-solve" class="pda-btn pda-btn-primary" type="button">
+          Resolver
+        </button>
+      </div>
+
+      <div id="fa-messages" class="pda-messages fa-messages" aria-live="polite"></div>
+
+      <div id="fa-results" class="fa-results" hidden>
+        <section class="fa-block">
+          <h3 class="fa-subtitle">AEF-λ original</h3>
+          <div id="fa-original-diagram" class="fa-diagram"></div>
+        </section>
+
+        <section class="fa-block">
+          <h3 class="fa-subtitle">λ-clausura de cada estado</h3>
+          <div id="fa-closures"></div>
+        </section>
+
+        <section class="fa-block">
+          <h3 class="fa-subtitle">Tabla 1 · transiciones del AEF-λ + λ[] + F</h3>
+          <div id="fa-table1" class="fa-table-wrap"></div>
+          <div id="fa-note-finals"></div>
+        </section>
+
+        <section class="fa-block">
+          <h3 class="fa-subtitle">Tabla 2 · P(λ[q], s)</h3>
+          <div id="fa-table2" class="fa-table-wrap"></div>
+        </section>
+
+        <section class="fa-block">
+          <h3 class="fa-subtitle">Tabla 3 · P'(q, s) = λ[Tabla 2]</h3>
+          <div id="fa-table3" class="fa-table-wrap"></div>
+        </section>
+
+        <section class="fa-block">
+          <div id="fa-detail"></div>
+        </section>
+
+        <section class="fa-block">
+          <div id="fa-note-lambda"></div>
+        </section>
+
+        <section class="fa-block">
+          <h3 class="fa-subtitle">AEF no determinístico resultante</h3>
+          <div id="fa-nfa-diagram" class="fa-diagram"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pda-footer">
+    <p>
+      Orden en pantalla: AEF-λ → λ-clausura → Tabla 1 → Tabla 2 → Tabla 3 →
+      detalle celda a celda → AEFND.
+    </p>
+  </footer>
+
+  <!-- Módulos propios, en orden de dependencia -->
+  <script src="js/fa-model.js"></script>
+  <script src="js/fa-parser.js"></script>
+  <script src="js/fa-lambda.js"></script>
+  <script src="js/svg-automaton.js"></script>
+  <script src="js/fa-render.js"></script>
+  <script src="js/fa-main.js"></script>
+</body>
+</html>
