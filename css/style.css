@@ -7,28 +7,30 @@
    ========================================================================= */
 
 :root {
-  --bg-app: #070b08;
-  --bg-panel: rgba(16, 24, 17, 0.72);
-  --bg-panel-alt: rgba(24, 35, 25, 0.82);
-  --bg-canvas: #060a07;
-  --border: rgba(198, 245, 111, 0.18);
-  --border-soft: rgba(198, 245, 111, 0.09);
-  --text-primary: #eef5e6;
-  --text-muted: #a9b8a1;
-  --text-dim: #71806a;
+  --bg-app: #050806;
+  --bg-deep: #020403;
+  --bg-panel: rgba(15, 23, 16, 0.68);
+  --bg-panel-alt: rgba(24, 36, 25, 0.8);
+  --bg-canvas: #040705;
+  --border: rgba(201, 247, 111, 0.17);
+  --border-soft: rgba(201, 247, 111, 0.08);
+  --text-primary: #f1f7ea;
+  --text-muted: #a7b6a0;
+  --text-dim: #6c7a65;
 
   /* Lima: estado interactivo/selección (foco, modo activo, selección en
      el grafo) -- nunca el color de un botón de acción. */
-  --accent: #c6f56f;
+  --accent: #c9f76f;
   --accent-dim: #6f9430;
-  --accent-soft: rgba(198, 245, 111, 0.13);
+  --accent-soft: rgba(201, 247, 111, 0.12);
 
   /* Verde claro: la acción principal de cada sección. Es el mismo lenguaje
      de "esto hace algo" que ya usa el grafo, ahora en la familia verde. */
-  --action: #dcff9c;
-  --action-dim: #9ec44a;
-  --action-soft: rgba(220, 255, 156, 0.14);
+  --action: #e2ff9e;
+  --action-dim: #a3c94f;
+  --action-soft: rgba(226, 255, 158, 0.14);
 
+  --moss: #4d7a2e;
   --danger: #f87171;
   --danger-soft: rgba(248, 113, 113, 0.12);
   --success: #86efac;
@@ -44,9 +46,9 @@
   --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
   --font-display: "Instrument Serif", "Playfair Display", Georgia, serif;
 
-  --radius: 14px;
+  --radius: 16px;
   --notch: 9px; /* muesca histórica de los botones de acción */
-  --glow: 0 0 42px rgba(198, 245, 111, 0.18);
+  --glow: 0 0 48px rgba(201, 247, 111, 0.2);
 }
 
 * {
@@ -70,14 +72,63 @@ body {
   flex-direction: column;
   min-height: 100vh;
   background-image:
-    radial-gradient(1100px 720px at 6% -14%, rgba(124, 179, 66, 0.22), transparent 62%),
-    radial-gradient(880px 600px at 96% 0%, rgba(198, 245, 111, 0.1), transparent 66%),
-    radial-gradient(1200px 820px at 50% 118%, rgba(74, 124, 46, 0.24), transparent 60%),
-    linear-gradient(rgba(198, 245, 111, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(198, 245, 111, 0.03) 1px, transparent 1px);
-  background-size: auto, auto, auto, 44px 44px, 44px 44px;
-  background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat;
+    radial-gradient(1200px 820px at 10% -16%, rgba(120, 176, 62, 0.3), transparent 60%),
+    radial-gradient(900px 640px at 94% -2%, rgba(201, 247, 111, 0.12), transparent 64%),
+    radial-gradient(1400px 900px at 50% 122%, rgba(58, 102, 36, 0.32), transparent 60%),
+    radial-gradient(700px 520px at 78% 42%, rgba(77, 122, 46, 0.12), transparent 70%),
+    linear-gradient(rgba(201, 247, 111, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(201, 247, 111, 0.028) 1px, transparent 1px);
+  background-size: auto, auto, auto, auto, 48px 48px, 48px 48px;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat;
   background-attachment: fixed;
+}
+
+/* Halo de musgo detrás del contenido: da la profundidad borrosa de la
+   referencia sin tapar la lectura. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(620px 420px at 16% 8%, rgba(201, 247, 111, 0.07), transparent 70%),
+    radial-gradient(520px 380px at 84% 16%, rgba(120, 176, 62, 0.09), transparent 72%),
+    radial-gradient(900px 600px at 50% 108%, rgba(58, 102, 36, 0.16), transparent 70%);
+}
+
+.pda-header,
+.pda-main,
+.pda-footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* Scrollbar fina, en la familia verde. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(201, 247, 111, 0.22) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(201, 247, 111, 0.18);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(201, 247, 111, 0.32);
+  background-clip: padding-box;
 }
 
 a {
@@ -101,15 +152,20 @@ a {
   justify-content: space-between;
   gap: 14px;
   width: min(1240px, calc(100% - 32px));
-  margin: 14px auto 0;
+  margin: 16px auto 0;
   padding: 9px 12px 9px 16px;
-  background: rgba(9, 14, 10, 0.72);
+  background: linear-gradient(
+    180deg,
+    rgba(12, 19, 13, 0.82),
+    rgba(6, 10, 7, 0.7)
+  );
   border: 1px solid var(--border);
   border-radius: 999px;
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.02),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
 }
 
 .pda-header-title {
@@ -150,17 +206,23 @@ a {
 }
 
 .pda-header-title h1 {
-  font-size: 17px;
   margin: 0;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.1;
+  text-shadow: 0 0 32px rgba(201, 247, 111, 0.12);
 }
 
 .pda-subtitle {
-  margin: 1px 0 0;
-  font-size: 11.5px;
-  color: var(--text-muted);
+  margin: 2px 0 0;
+  font-size: 10px;
+  color: var(--text-dim);
   font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
 }
 
 .pda-header-actions {
@@ -335,14 +397,55 @@ a {
 
 .pda-panel {
   position: relative;
-  background: linear-gradient(180deg, rgba(20, 30, 21, 0.72), rgba(12, 18, 13, 0.66));
+  background: linear-gradient(
+    180deg,
+    rgba(20, 31, 21, 0.74),
+    rgba(10, 16, 11, 0.68)
+  );
   border: 1px solid var(--border);
-  border-radius: 22px;
-  padding: 20px 22px 24px;
-  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(16px) saturate(130%);
-  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  border-radius: 24px;
+  padding: 22px 24px 26px;
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+/* Filo de luz superior y halo de musgo en la esquina: el vidrio de la
+   referencia, sin imágenes externas. */
+.pda-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(226, 255, 158, 0.42),
+    transparent
+  );
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.pda-panel::after {
+  content: "";
+  position: absolute;
+  top: -130px;
+  right: -90px;
+  width: 340px;
+  height: 250px;
+  background: radial-gradient(
+    circle at center,
+    rgba(201, 247, 111, 0.1),
+    transparent 68%
+  );
+  pointer-events: none;
+}
+
+.pda-panel > * {
+  position: relative;
+  z-index: 1;
 }
 
 /* El rótulo q] del propio apunte, reutilizado como numeración de secciones */
@@ -351,11 +454,12 @@ a {
   align-items: center;
   gap: 10px;
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 12px;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-primary);
-  margin: 0 0 16px;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  margin: 0 0 18px;
 }
 
 .pda-tag {
@@ -715,12 +819,18 @@ tr.pda-row-rejected td:nth-child(2) {
    --------------------------------------------------------------------- */
 .pda-footer {
   text-align: center;
-  padding: 26px 20px 32px;
-  font-size: 11.5px;
+  padding: 28px 20px 34px;
+  font-size: 11px;
   font-family: var(--font-mono);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--text-dim);
   border-top: 1px solid var(--border-soft);
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(201, 247, 111, 0.025)
+  );
 }
 
 /* ---------------------------------------------------------------------

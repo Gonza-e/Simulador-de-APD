@@ -43,9 +43,30 @@
    Portada
    --------------------------------------------------------------------- */
 .menu-hero {
+  position: relative;
+  isolation: isolate;
   max-width: 840px;
   margin: 0 auto 58px;
   text-align: center;
+}
+
+/* Halo de musgo detrás del título, como la luz difusa de la referencia. */
+.menu-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -90px -60px -50px;
+  background:
+    radial-gradient(50% 55% at 50% 45%, rgba(201, 247, 111, 0.14), transparent 70%),
+    radial-gradient(38% 40% at 22% 30%, rgba(120, 176, 62, 0.16), transparent 72%),
+    radial-gradient(38% 40% at 78% 32%, rgba(58, 102, 36, 0.18), transparent 72%);
+  filter: blur(12px);
+  pointer-events: none;
+}
+
+.menu-hero > * {
+  position: relative;
+  z-index: 1;
 }
 
 .menu-badge {
@@ -75,6 +96,17 @@
   border-radius: 50%;
   background: var(--accent);
   box-shadow: 0 0 12px var(--accent);
+  animation: menu-pulse 2.8s ease-in-out infinite;
+}
+
+@keyframes menu-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(201, 247, 111, 0.4), 0 0 12px var(--accent);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(201, 247, 111, 0), 0 0 16px var(--accent);
+  }
 }
 
 .menu-badge-arrow {
@@ -191,26 +223,40 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-height: 252px;
   padding: 24px 22px 20px;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 22px;
-  background: linear-gradient(180deg, rgba(24, 36, 25, 0.62), rgba(10, 16, 11, 0.48));
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(24, 36, 25, 0.64), rgba(9, 15, 10, 0.5));
   color: var(--text-primary);
   text-decoration: none;
-  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.32),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.menu-card:nth-child(4),
-.menu-card:nth-child(5) {
-  grid-column: span 3;
+/* Orbe de luz arriba a la derecha y anillos de musgo abajo: el motivo
+   visual de las tarjetas de la foto, resuelto con gradientes. */
+.menu-card::before {
+  content: "";
+  position: absolute;
+  top: -90px;
+  right: -70px;
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(
+    circle at center,
+    rgba(201, 247, 111, 0.22),
+    transparent 68%
+  );
+  opacity: 0.65;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-/* Halo de musgo y anillos tenues, como las tarjetas de la referencia. */
 .menu-card::after {
   content: "";
   position: absolute;
@@ -242,6 +288,12 @@
 .menu-card:focus-visible::after {
   opacity: 0.85;
   transform: translateY(-6px);
+}
+
+.menu-card:hover::before,
+.menu-card:focus-visible::before {
+  opacity: 1;
+  transform: translate(-6px, 6px);
 }
 
 .menu-card > * {
@@ -310,9 +362,7 @@
    Responsive
    --------------------------------------------------------------------- */
 @media (max-width: 980px) {
-  .menu-card,
-  .menu-card:nth-child(4),
-  .menu-card:nth-child(5) {
+  .menu-card {
     grid-column: span 3;
   }
 
@@ -330,10 +380,9 @@
     display: none;
   }
 
-  .menu-card,
-  .menu-card:nth-child(4),
-  .menu-card:nth-child(5) {
+  .menu-card {
     grid-column: span 6;
+    min-height: 0;
   }
 
   .menu-hero h1 {
@@ -346,5 +395,18 @@
 
   .menu-points {
     font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-badge-dot {
+    animation: none;
+  }
+
+  .menu-card,
+  .menu-card::before,
+  .menu-card::after,
+  .menu-cta {
+    transition: none;
   }
 }
