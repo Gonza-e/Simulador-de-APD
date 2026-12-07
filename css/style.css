@@ -71,6 +71,7 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  overflow-x: hidden;
   background-image:
     radial-gradient(1200px 820px at 10% -16%, rgba(120, 176, 62, 0.3), transparent 60%),
     radial-gradient(900px 640px at 94% -2%, rgba(201, 247, 111, 0.12), transparent 64%),
