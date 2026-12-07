@@ -1,0 +1,509 @@
+/* =========================================================================
+   APD → GLC — estilos específicos.
+   Reutiliza variables, paneles, botones y mensajes de css/style.css.
+   ========================================================================= */
+
+.apdglc-main {
+  max-width: 1240px;
+}
+
+.apdglc-intro {
+  margin: 0 0 14px;
+  max-width: 95ch;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.apdglc-intro code,
+.apdglc-help code,
+.apdglc-warning-note code {
+  font-family: var(--font-mono);
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 3px;
+  padding: 0 4px;
+}
+
+/* ---------------------------------------------------------------------
+   Editor y ayuda
+   --------------------------------------------------------------------- */
+.apdglc-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.apdglc-editor textarea {
+  min-height: 260px;
+  resize: vertical;
+  line-height: 1.65;
+  tab-size: 2;
+}
+
+.apdglc-help {
+  background: var(--bg-panel-alt);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.apdglc-help p {
+  margin: 0 0 9px;
+  line-height: 1.55;
+}
+
+.apdglc-help p:last-child {
+  margin-bottom: 0;
+}
+
+.apdglc-help strong {
+  color: var(--text-primary);
+}
+
+/* ---------------------------------------------------------------------
+   Controles
+   --------------------------------------------------------------------- */
+.apdglc-controls {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.apdglc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.apdglc-field .pda-select {
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--font-mono);
+}
+
+.apdglc-messages {
+  margin-top: 14px;
+}
+
+.apdglc-messages:empty {
+  margin-top: 0;
+}
+
+/* ---------------------------------------------------------------------
+   Resultados
+   --------------------------------------------------------------------- */
+.apdglc-results {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.apdglc-results[hidden] {
+  display: none !important;
+}
+
+.apdglc-improper-panel[hidden] {
+  display: none !important;
+}
+
+/* ---------------------------------------------------------------------
+   B, N y lenguaje
+   --------------------------------------------------------------------- */
+.apdglc-set-block {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.apdglc-set-block:first-child {
+  padding-top: 0;
+}
+
+.apdglc-set-block:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.apdglc-subtitle {
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.apdglc-formula {
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.apdglc-formula:last-child {
+  margin-bottom: 0;
+}
+
+.apdglc-language {
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.apdglc-empty {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+.apdglc-set-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.apdglc-set-table th,
+.apdglc-set-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border-soft);
+  text-align: left;
+  vertical-align: top;
+}
+
+.apdglc-set-table th {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.apdglc-set-table td {
+  color: var(--text-muted);
+}
+
+.apdglc-set-table tbody tr:hover {
+  background: rgba(34, 211, 238, 0.04);
+}
+
+.apdglc-n-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.apdglc-chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg-panel-alt);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-primary);
+}
+
+/* ---------------------------------------------------------------------
+   Reglas de la Tabla 2
+   --------------------------------------------------------------------- */
+.apdglc-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.apdglc-rule {
+  padding-top: 14px;
+  border-top: 1px solid var(--border-soft);
+  overflow-x: auto;
+}
+
+.apdglc-rule:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+.apdglc-rule-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 9px;
+}
+
+.apdglc-rule-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.apdglc-rule-number {
+  display: inline-block;
+  padding: 1px 7px;
+  border: 1px solid var(--accent-dim);
+  border-radius: 4px;
+  background: var(--accent-soft);
+  font-size: 11px;
+  color: var(--accent);
+}
+
+.apdglc-rule-name {
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.apdglc-rule-pattern {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.apdglc-rule-table {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.apdglc-rule-table th,
+.apdglc-rule-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border-soft);
+  text-align: left;
+  vertical-align: top;
+}
+
+.apdglc-rule-table th {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.apdglc-rule-table tbody tr:hover {
+  background: rgba(34, 211, 238, 0.04);
+}
+
+.apdglc-col-condition {
+  width: 120px;
+  white-space: nowrap;
+}
+
+.apdglc-col-production {
+  width: 34%;
+}
+
+.apdglc-condition,
+.apdglc-instruction,
+.apdglc-production {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-primary);
+}
+
+.apdglc-condition {
+  color: var(--accent);
+}
+
+.apdglc-instruction {
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.apdglc-production {
+  white-space: nowrap;
+}
+
+.apdglc-noapply {
+  padding: 9px 12px;
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  border-left: 3px solid var(--warning);
+  border-radius: 4px;
+  background: var(--warning-soft);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--warning);
+}
+
+.apdglc-noapply strong {
+  color: var(--warning);
+}
+
+/* ---------------------------------------------------------------------
+   Gramática final
+   --------------------------------------------------------------------- */
+.apdglc-grammar-wrap {
+  overflow-x: auto;
+}
+
+.apdglc-grammar-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.apdglc-grammar-table th,
+.apdglc-grammar-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border-soft);
+  text-align: left;
+  vertical-align: top;
+}
+
+.apdglc-grammar-table th {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.apdglc-grammar-table tbody tr:hover {
+  background: rgba(34, 211, 238, 0.04);
+}
+
+.apdglc-col-index {
+  width: 48px;
+  font-family: var(--font-mono);
+  color: var(--text-dim);
+}
+
+.apdglc-col-rule {
+  width: 70px;
+  white-space: nowrap;
+}
+
+.apdglc-rule-chip {
+  display: inline-block;
+  padding: 1px 7px;
+  border: 1px solid var(--accent-dim);
+  border-radius: 4px;
+  background: var(--accent-soft);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.apdglc-total {
+  margin: 12px 0 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.apdglc-total strong {
+  color: var(--text-primary);
+}
+
+/* ---------------------------------------------------------------------
+   Avisos
+   --------------------------------------------------------------------- */
+.apdglc-banner {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  padding: 10px 13px;
+  border: 1px solid transparent;
+  border-left-width: 3px;
+  border-radius: 4px;
+  margin-bottom: 10px;
+}
+
+.apdglc-banner:last-child {
+  margin-bottom: 0;
+}
+
+.apdglc-banner-success {
+  color: var(--success);
+  background: var(--success-soft);
+  border-color: rgba(52, 211, 153, 0.4);
+  border-left-color: var(--success);
+}
+
+.apdglc-banner-error {
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-color: rgba(248, 113, 113, 0.4);
+  border-left-color: var(--danger);
+}
+
+.apdglc-banner-warning {
+  color: var(--warning);
+  background: var(--warning-soft);
+  border-color: rgba(251, 191, 36, 0.4);
+  border-left-color: var(--warning);
+}
+
+.apdglc-improper-list {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+.apdglc-improper-list code {
+  color: var(--text-primary);
+}
+
+.apdglc-warning-note {
+  padding: 13px 16px;
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  border-left: 3px solid var(--warning);
+  border-radius: 6px;
+  background: var(--warning-soft);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.apdglc-warning-note strong {
+  color: var(--warning);
+}
+
+/* ---------------------------------------------------------------------
+   Responsive
+   --------------------------------------------------------------------- */
+@media (max-width: 860px) {
+  .apdglc-editor {
+    grid-template-columns: 1fr;
+  }
+
+  .apdglc-col-condition {
+    width: auto;
+    white-space: normal;
+  }
+
+  .apdglc-col-production {
+    width: auto;
+  }
+}

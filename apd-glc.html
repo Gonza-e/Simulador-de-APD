@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>APD → GLC · Construcción según la Tabla 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+  rel="stylesheet"
+/>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/apdglc.css" />
+</head>
+<body>
+  <header class="pda-header">
+    <div class="pda-header-title">
+      <span class="pda-brand-mark">APD→GLC]</span>
+      <div>
+        <h1>APD → GLC</h1>
+        <p class="pda-subtitle">construcción de una GLC a partir de un APD propio — Tabla 2</p>
+      </div>
+    </div>
+    <div class="pda-header-actions">
+      <a class="pda-back-link" href="index.html">← Volver al menú</a>
+    </div>
+  </header>
+
+  <main class="pda-main apdglc-main">
+    <section class="pda-panel">
+      <h2 class="pda-section-title">
+        <span class="pda-tag">1]</span> APD de entrada
+      </h2>
+
+      <p class="apdglc-intro">
+        Escribí un APD con la misma notación del simulador. La pantalla aplica
+        las seis reglas de la Tabla 2 sobre un <strong>APD propio</strong> y
+        muestra la gramática resultante sin simplificarla.
+      </p>
+
+      <div class="apdglc-editor">
+        <textarea
+          id="apdglc-program"
+          class="pda-textarea pda-code"
+          spellcheck="false"
+          aria-label="Programa del APD para construir la GLC"
+        ></textarea>
+
+        <aside class="apdglc-help">
+          <p>
+            <strong>Entrada:</strong> una instrucción por línea, con la misma
+            sintaxis del simulador de APD:
+            <code>q] scan (s,q')</code>, <code>q] write (u,q')</code> y
+            <code>q] read (u,q')</code>. Cada instrucción puede tener varias
+            alternativas. Completá con <code>I = { … }</code> y
+            <code>F = { … }</code>.
+          </p>
+          <p>
+            <strong>APD propio:</strong> ninguna instrucción
+            <code>write (u,q')</code> puede tener como destino un estado
+            <code>q'</code> que rotule un <code>read</code>. Si el APD no es
+            propio, no se aplican las reglas.
+          </p>
+          <p>
+            <strong>Alcance:</strong> se aplican R1–R6 y se muestran todas las
+            producciones, incluidas las inútiles. No se simplifica la gramática
+            ni se convierte automáticamente el APD a propio.
+          </p>
+          <p>
+            <strong>Notación:</strong> los no terminales de la construcción son
+            <code>N(q,q')</code>; el símbolo distinguido es <code>Σ</code> y la
+            cadena vacía se escribe <code>λ</code>.
+          </p>
+        </aside>
+      </div>
+
+      <div class="apdglc-controls">
+        <label class="apdglc-field" for="apdglc-example">
+          Ejemplo
+          <select id="apdglc-example" class="pda-select">
+            <option value="mdp" selected>M_dp — doble paréntesis</option>
+            <option value="mcm">M_cm — espejo con marcador central</option>
+            <option value="mmi">M_mi — espejo no determinístico</option>
+            <option value="ej1">APDP del Ejemplo 1 (Unidad IV)</option>
+            <option value="improper">APD impropio (debe dar error)</option>
+          </select>
+        </label>
+
+        <button id="apdglc-load" class="pda-btn pda-btn-secondary" type="button">
+          Cargar ejemplo
+        </button>
+        <button id="apdglc-apply" class="pda-btn pda-btn-primary" type="button">
+          Aplicar reglas
+        </button>
+      </div>
+
+      <div id="apdglc-messages" class="pda-messages apdglc-messages" aria-live="polite"></div>
+    </section>
+
+    <section id="apdglc-improper-panel" class="pda-panel apdglc-improper-panel" hidden>
+      <h2 class="pda-section-title">
+        <span class="pda-tag">2]</span> APD impropio
+      </h2>
+      <div id="apdglc-improper"></div>
+    </section>
+
+    <div id="apdglc-results" class="apdglc-results" hidden>
+      <section class="pda-panel">
+        <h2 class="pda-section-title">
+          <span class="pda-tag">3]</span> B, N y lenguaje
+        </h2>
+        <div id="apdglc-sets"></div>
+      </section>
+
+      <section class="pda-panel">
+        <h2 class="pda-section-title">
+          <span class="pda-tag">4]</span> reglas de la Tabla 2
+        </h2>
+        <p class="apdglc-intro">
+          Cada sección muestra la condición, las instrucciones de M que
+          coinciden con la llave y las producciones de G alineadas. Si una
+          regla no genera producciones, se indica el motivo.
+        </p>
+        <div id="apdglc-rules" class="apdglc-rules"></div>
+      </section>
+
+      <section class="pda-panel">
+        <h2 class="pda-section-title">
+          <span class="pda-tag">5]</span> gramática G
+        </h2>
+        <p class="apdglc-intro">
+          Producciones en orden R1 a R6, numeradas y con la regla de origen.
+          No se eliminan producciones inútiles: el apunte las conserva.
+        </p>
+        <div id="apdglc-grammar" class="apdglc-grammar-wrap"></div>
+      </section>
+    </div>
+
+    <div class="apdglc-warning-note">
+      <strong>La construcción no simplifica.</strong>
+      Si un no terminal como <code>N(1,1)</code> queda sin producciones
+      propias, se conserva tal cual. Tampoco se convierte un APD impropio a
+      propio: para eso hay que aplicar antes la Proposición 1.
+    </div>
+  </main>
+
+  <footer class="pda-footer">
+    <p>
+      Construcción según la Tabla 2 y el Ejemplo 4 de la Unidad IV (SSL3).
+      Próximamente: conversión entre autómata finito y gramática regular.
+    </p>
+  </footer>
+
+  <!-- Módulos propios, en orden de dependencia -->
+  <script src="js/parser.js"></script>
+  <script src="js/apdglc.js"></script>
+  <script src="js/apdglc-render.js"></script>
+  <script src="js/apdglc-main.js"></script>
+</body>
+</html>

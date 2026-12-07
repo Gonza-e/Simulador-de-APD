@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gramáticas regulares · Lineal por derecha ↔ por izquierda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+  rel="stylesheet"
+/>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/gr.css" />
+</head>
+<body>
+  <header class="pda-header">
+    <div class="pda-header-title">
+      <span class="pda-brand-mark">GR]</span>
+      <div>
+        <h1>Gramáticas regulares</h1>
+        <p class="pda-subtitle">lineal por derecha ↔ lineal por izquierda — conversión según el apunte</p>
+      </div>
+    </div>
+    <div class="pda-header-actions">
+      <a class="pda-back-link" href="index.html">← Volver al menú</a>
+    </div>
+  </header>
+
+  <main class="pda-main gr-main">
+    <section class="pda-panel">
+      <h2 class="pda-section-title">
+        <span class="pda-tag">1]</span> gramática y dirección
+      </h2>
+
+      <p class="gr-intro">
+        Escribí una gramática lineal por derecha (<code>A → aB</code>) o por
+        izquierda (<code>A → Ba</code>). La conversión aplica la tabla del
+        apunte y conserva el lenguaje, no lo invierte.
+      </p>
+
+      <div class="gr-editor">
+        <textarea
+          id="gr-grammar"
+          class="pda-textarea pda-code"
+          spellcheck="false"
+          aria-label="Gramática lineal por derecha o por izquierda"
+        ></textarea>
+
+        <aside class="gr-help">
+          <p>
+            <strong>Entrada:</strong> una producción por línea. Acepta
+            <code>→</code> o <code>-&gt;</code>, alternativas con
+            <code>|</code> y <code>λ</code>, <code>lambda</code> o
+            <code>ε</code> para la cadena vacía.
+          </p>
+          <p>
+            <strong>Forma estricta:</strong> <code>A → aB</code>,
+            <code>A → a</code> y <code>Σ → λ</code> para lineal por derecha;
+            <code>A → Ba</code>, <code>A → a</code> y <code>Σ → λ</code> para
+            lineal por izquierda. <code>a</code> es un único terminal.
+          </p>
+          <p>
+            <strong>Convención:</strong> mayúscula = no terminal; el resto =
+            terminal. <code>Σ</code> (o <code>Sigma</code>) es el símbolo
+            distinguido.
+          </p>
+          <p>
+            <strong>No confundir:</strong> espejar los lados derechos produce
+            el lenguaje reverso, no el mismo. La tabla de esta pantalla sí
+            conserva el lenguaje.
+          </p>
+        </aside>
+      </div>
+
+      <div class="gr-controls">
+        <label class="gr-field" for="gr-direction">
+          Dirección
+          <select id="gr-direction" class="pda-select">
+            <option value="auto" selected>Auto</option>
+            <option value="right">Derecha → Izquierda</option>
+            <option value="left">Izquierda → Derecha</option>
+          </select>
+        </label>
+
+        <label class="gr-field" for="gr-example">
+          Ejemplo
+          <select id="gr-example" class="pda-select">
+            <option value="ej14" selected>Ej. 14 (G, derecha)</option>
+            <option value="ej14Left">Ej. 14 (G′, izquierda)</option>
+            <option value="ej4">Ej. 4 de la Unidad II</option>
+            <option value="ej6">Ej. 6 de la Unidad II</option>
+          </select>
+        </label>
+
+        <button id="gr-load" class="pda-btn pda-btn-secondary" type="button">
+          Cargar ejemplo
+        </button>
+        <button id="gr-convert" class="pda-btn pda-btn-primary" type="button">
+          Convertir
+        </button>
+      </div>
+
+      <div id="gr-messages" class="pda-messages gr-messages" aria-live="polite"></div>
+    </section>
+
+    <section id="gr-results" class="gr-results" hidden>
+      <div class="pda-panel">
+        <h2 class="pda-section-title">
+          <span class="pda-tag">2]</span> tipo detectado
+        </h2>
+        <div id="gr-type"></div>
+      </div>
+
+      <div class="pda-panel">
+        <h2 class="pda-section-title">
+          <span class="pda-tag">3]</span> tabla de construcción
+        </h2>
+        <div id="gr-construction" class="gr-table-wrap"></div>
+      </div>
+
+      <div class="pda-panel">
+        <h2 class="pda-section-title">
+          <span class="pda-tag">4]</span> conversión producción por producción
+        </h2>
+        <div id="gr-conversion" class="gr-table-wrap"></div>
+      </div>
+
+      <div class="pda-panel">
+        <h2 class="pda-section-title">
+          <span class="pda-tag">5]</span> gramática resultante
+        </h2>
+        <div id="gr-final"></div>
+        <div class="gr-actions">
+          <button id="gr-use" class="pda-btn pda-btn-secondary" type="button" disabled>
+            Usar como entrada →
+          </button>
+          <button id="gr-copy" class="pda-btn pda-btn-ghost" type="button" disabled>
+            Copiar
+          </button>
+        </div>
+      </div>
+
+      <div class="pda-panel">
+        <h2 class="pda-section-title">
+          <span class="pda-tag">6]</span> derivación de ejemplo
+        </h2>
+        <p class="gr-note">
+          Se busca una derivación de <code>ω</code> en la gramática de entrada
+          y se muestra la derivación espejada en la resultante, con la
+          producción usada en cada paso.
+        </p>
+
+        <div class="gr-word-row">
+          <label class="gr-field" for="gr-word">
+            ω =
+            <input
+              id="gr-word"
+              class="pda-input pda-code"
+              type="text"
+              value="aabbb"
+              spellcheck="false"
+              autocomplete="off"
+            />
+          </label>
+          <button id="gr-derive" class="pda-btn pda-btn-secondary" type="button" disabled>
+            Derivar
+          </button>
+        </div>
+
+        <div id="gr-derivation"></div>
+      </div>
+
+      <div class="pda-panel">
+        <h2 class="pda-section-title">
+          <span class="pda-tag">7]</span> equivalencia
+        </h2>
+        <p class="gr-note">
+          Compara todos los strings de longitud ≤ 6 sobre el alfabeto de ambas
+          gramáticas. La conversión debe conservar exactamente el lenguaje.
+        </p>
+        <div class="gr-actions">
+          <button id="gr-equivalence" class="pda-btn pda-btn-primary" type="button" disabled>
+            Comprobar equivalencia
+          </button>
+        </div>
+        <div id="gr-equivalence-output"></div>
+      </div>
+    </section>
+
+    <div class="gr-warning-note">
+      <strong>Espejar los lados derechos produce el lenguaje reverso, no el mismo.</strong>
+      Por ejemplo, para <code>a*b*</code> el espejado daría <code>b*a*</code>.
+      La tabla de construcción de esta pantalla no hace eso: conserva
+      <code>L(G)</code>.
+    </div>
+  </main>
+
+  <footer class="pda-footer">
+    <p>
+      Conversión según el Teorema 6 y el Ejemplo 14 del apunte. Próximamente:
+      autómata finito ↔ gramática regular.
+    </p>
+  </footer>
+
+  <!-- Módulos propios, en orden de dependencia -->
+  <script src="js/cfg-grammar.js"></script>
+  <script src="js/gr-linear.js"></script>
+  <script src="js/gr-render.js"></script>
+  <script src="js/gr-main.js"></script>
+</body>
+</html>
