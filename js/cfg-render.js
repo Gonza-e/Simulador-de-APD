@@ -9,11 +9,14 @@
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
-    module.exports = factory(require("./cfg-grammar.js"));
+    module.exports = factory(
+      require("./cfg-grammar.js"),
+      require("./svg-automaton.js")
+    );
   } else {
-    root.CFGRender = factory(root.CFG);
+    root.CFGRender = factory(root.CFG, root.SVGAutomaton);
   }
-})(typeof self !== "undefined" ? self : this, function (CFG) {
+})(typeof self !== "undefined" ? self : this, function (CFG, SVGAutomaton) {
   "use strict";
 
   function createElement(doc, tag, className, text) {
@@ -490,19 +493,6 @@
      Pestaña 3: producciones no generativas
      ===================================================================== */
 
-  const SVG_NS = "http://www.w3.org/2000/svg";
-
-  function svgElement(doc, tag, attrs, text) {
-    const node = doc.createElementNS(SVG_NS, tag);
-    Object.keys(attrs || {}).forEach(function (key) {
-      node.setAttribute(key, attrs[key]);
-    });
-    if (text !== undefined && text !== null) {
-      node.textContent = text;
-    }
-    return node;
-  }
-
   function renderNongenAutomaton(container, result) {
     const doc = container.ownerDocument;
     clear(container);
@@ -519,222 +509,23 @@
       return;
     }
 
-    const count = result.Q.length;
-    const width = Math.max(520, count * 72);
-    const height = Math.max(340, count * 60);
-    const cx = width / 2;
-    const cy = height / 2;
-    const radius = Math.min(width, height) / 2 - 64;
-    const nodeRadius = 22;
-
-    const positions = new Map();
-    result.Q.forEach(function (state, index) {
-      const angle =
-        count === 1 ? 0 : -Math.PI / 2 + (2 * Math.PI * index) / count;
-      positions.set(state, {
-        x: count === 1 ? cx : cx + radius * Math.cos(angle),
-        y: count === 1 ? cy : cy + radius * Math.sin(angle),
-      });
-    });
-
-    const initial = new Set(result.I);
-    const final = new Set(result.F);
-
-    const svg = svgElement(doc, "svg", {
-      viewBox: "0 0 " + width + " " + height,
-      class: "glc-automaton-svg",
-      role: "img",
-      "aria-label": "Autómata M(G) de producciones no generativas",
-    });
-
-    const defs = svgElement(doc, "defs");
-    const marker = svgElement(doc, "marker", {
-      id: "glc-nongen-arrow",
-      viewBox: "0 0 10 10",
-      refX: "9",
-      refY: "5",
-      markerWidth: "7",
-      markerHeight: "7",
-      orient: "auto-start-reverse",
-    });
-    marker.appendChild(
-      svgElement(doc, "path", {
-        d: "M 0 0 L 10 5 L 0 10 z",
-        class: "glc-arrow-head",
-      })
-    );
-    defs.appendChild(marker);
-    svg.appendChild(defs);
-
-    const edgesGroup = svgElement(doc, "g", { class: "glc-automaton-edges" });
-    const nodesGroup = svgElement(doc, "g", { class: "glc-automaton-nodes" });
-
-    const edgeSet = new Set();
-    (result.unitProductions || []).forEach(function (production) {
-      edgeSet.add(production.lhs + "\u0000" + production.rhs[0]);
-    });
-
-    function boundary(position, target, distance) {
-      const angle = Math.atan2(target.y - position.y, target.x - position.x);
+    const edges = (result.unitProductions || []).map(function (production) {
       return {
-        x: position.x + distance * Math.cos(angle),
-        y: position.y + distance * Math.sin(angle),
+        from: production.lhs,
+        to: production.rhs[0],
+        title: CFG.formatProduction(production),
       };
-    }
-
-    (result.unitProductions || []).forEach(function (production) {
-      const from = production.lhs;
-      const to = production.rhs[0];
-      const p1 = positions.get(from);
-      const p2 = positions.get(to);
-      if (!p1 || !p2) {
-        return;
-      }
-
-      const group = svgElement(doc, "g", { class: "glc-automaton-edge" });
-      group.appendChild(
-        svgElement(doc, "title", {}, CFG.formatProduction(production))
-      );
-
-      if (from === to) {
-        const d =
-          "M " +
-          (p1.x - 10) +
-          " " +
-          (p1.y - nodeRadius) +
-          " C " +
-          (p1.x - 42) +
-          " " +
-          (p1.y - 72) +
-          ", " +
-          (p1.x + 42) +
-          " " +
-          (p1.y - 72) +
-          ", " +
-          (p1.x + 10) +
-          " " +
-          (p1.y - nodeRadius);
-        group.appendChild(
-          svgElement(doc, "path", {
-            d: d,
-            class: "glc-edge glc-edge-self",
-            "marker-end": "url(#glc-nongen-arrow)",
-          })
-        );
-      } else if (edgeSet.has(to + "\u0000" + from)) {
-        const mid = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
-        const dx = p2.x - p1.x;
-        const dy = p2.y - p1.y;
-        const length = Math.hypot(dx, dy) || 1;
-        const control = {
-          x: mid.x + (-dy / length) * 20,
-          y: mid.y + (dx / length) * 20,
-        };
-        const start = boundary(p1, control, nodeRadius);
-        const end = boundary(p2, control, nodeRadius);
-        const d =
-          "M " +
-          start.x +
-          " " +
-          start.y +
-          " Q " +
-          control.x +
-          " " +
-          control.y +
-          " " +
-          end.x +
-          " " +
-          end.y;
-        group.appendChild(
-          svgElement(doc, "path", {
-            d: d,
-            class: "glc-edge glc-edge-bidirectional",
-            "marker-end": "url(#glc-nongen-arrow)",
-          })
-        );
-      } else {
-        const start = boundary(p1, p2, nodeRadius);
-        const end = boundary(p2, p1, nodeRadius);
-        group.appendChild(
-          svgElement(doc, "line", {
-            x1: start.x,
-            y1: start.y,
-            x2: end.x,
-            y2: end.y,
-            class: "glc-edge",
-            "marker-end": "url(#glc-nongen-arrow)",
-          })
-        );
-      }
-
-      edgesGroup.appendChild(group);
     });
 
-    result.Q.forEach(function (state) {
-      const position = positions.get(state);
-      const classes = ["glc-state"];
-      if (initial.has(state)) {
-        classes.push("glc-state-initial");
-      }
-      if (final.has(state)) {
-        classes.push("glc-state-final");
-      }
-
-      if (initial.has(state)) {
-        nodesGroup.appendChild(
-          svgElement(doc, "line", {
-            x1: position.x - nodeRadius - 34,
-            y1: position.y,
-            x2: position.x - nodeRadius - 3,
-            y2: position.y,
-            class: "glc-initial-arrow",
-            "marker-end": "url(#glc-nongen-arrow)",
-          })
-        );
-      }
-
-      const group = svgElement(doc, "g", {
-        class: classes.join(" "),
-        transform: "translate(" + position.x + "," + position.y + ")",
-      });
-      group.appendChild(
-        svgElement(doc, "circle", {
-          r: nodeRadius,
-          class: "glc-state-circle",
-        })
-      );
-      if (final.has(state)) {
-        group.appendChild(
-          svgElement(doc, "circle", {
-            r: nodeRadius - 4,
-            class: "glc-state-final-inner",
-          })
-        );
-      }
-      group.appendChild(
-        svgElement(
-          doc,
-          "text",
-          { class: "glc-state-label", "text-anchor": "middle", dy: "4" },
-          state
-        )
-      );
-
-      const titleParts = [state];
-      if (initial.has(state)) {
-        titleParts.push("inicial");
-      }
-      if (final.has(state)) {
-        titleParts.push("final");
-      }
-      group.appendChild(svgElement(doc, "title", {}, titleParts.join(" · ")));
-
-      nodesGroup.appendChild(group);
+    SVGAutomaton.render(container, {
+      classPrefix: "glc",
+      markerId: "glc-nongen-arrow",
+      ariaLabel: "Autómata M(G) de producciones no generativas",
+      states: result.Q,
+      initial: result.I,
+      final: result.F,
+      edges: edges,
     });
-
-    svg.appendChild(edgesGroup);
-    svg.appendChild(nodesGroup);
-    container.appendChild(svg);
 
     const legend = createElement(doc, "div", "glc-automaton-legend");
     const initialItem = createElement(doc, "span", "glc-legend-item");
