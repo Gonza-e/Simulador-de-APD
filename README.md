@@ -1,6 +1,6 @@
 # Simuladores de Sintaxis y Semántica de Lenguajes
 
-Este repositorio reúne cuatro herramientas web para la materia Sintaxis y
+Este repositorio reúne seis herramientas web para la materia Sintaxis y
 Semántica de Lenguajes:
 
 - **Simulador de Autómatas Push-Down (APD)** — notación `scan` / `write` /
@@ -9,6 +9,11 @@ Semántica de Lenguajes:
   Forma Normal de Chomsky (FNC), con tabla triangular y traza por celda.
 - **Transformaciones de GLC** — eliminación de producciones inútiles, λ y
   no generativas, con la traza de cada iteración.
+- **Gramáticas regulares** — conversión entre gramática lineal por derecha y
+  lineal por izquierda, con la tabla de construcción del apunte, derivación
+  espejada y comprobación de equivalencia.
+- **APD → GLC** — construcción de una gramática libre de contexto a partir
+  de un APD propio, aplicando las seis reglas de la Tabla 2.
 - **Autómatas finitos** — conversión de un AEF-λ a un AEF no determinístico
   por el método de 3 tablas, con λ-clausura y diagramas.
 
@@ -20,10 +25,12 @@ Pages (la raíz del sitio muestra ese mismo menú).
 
 ## Pantallas
 
-- `index.html` — menú inicial con las cuatro tarjetas de acceso.
+- `index.html` — menú inicial con las seis tarjetas de acceso.
 - `apd.html` — simulador de APD.
 - `cyk.html` — simulador CYK.
 - `glc.html` — transformaciones de GLC.
+- `gr.html` — gramáticas regulares (lineal por derecha ↔ por izquierda).
+- `apd-glc.html` — construcción de una GLC a partir de un APD propio.
 - `fa.html` — conversión de AEF-λ a AEFND.
 
 ## Simulador de APD
@@ -265,6 +272,106 @@ alfanuméricos y cada símbolo es un solo carácter alfanumérico.
 
 La página incluye el diagrama del AEF-λ original (aristas λ distinguidas) y el
 del AEFND resultante, con los cuatro ejemplos de la cátedra precargados.
+## Gramáticas regulares
+
+La pantalla `gr.html` convierte una gramática lineal por derecha en una
+lineal por izquierda, y viceversa, usando la tabla de construcción del
+apunte (Teorema 6, Ejemplo 14). La conversión conserva el lenguaje; no lo
+invierte.
+
+### Formas estrictas
+
+- **Lineal por derecha**: `A → aB`, `A → a` y `Σ → λ`.
+- **Lineal por izquierda**: `A → Ba`, `A → a` y `Σ → λ`.
+
+`A ∈ N ∪ {Σ}`, `B ∈ N` y `a ∈ T` es un único terminal. `Σ` no aparece en
+ningún lado derecho y `λ` solo se admite como `Σ → λ`. Si la entrada no
+cumple la forma estricta se muestra el número de línea y el motivo; no se
+normaliza automáticamente. Una gramática con solo producciones terminales
+es a la vez lineal por derecha y por izquierda, y se avisa que la dirección
+Automática aplica derecha → izquierda.
+
+### Tabla de construcción
+
+Derecha → izquierda:
+
+| Si G tiene | luego G′ tiene |
+|---|---|
+| R1. `Σ → sA` | `A → s` |
+| R2. `A → sB` | `B → As` |
+| R3. `A → s` | `Σ → As` |
+| R4. `Σ → s` | `Σ → s` |
+| R5. `Σ → λ` | `Σ → λ` |
+
+La inversa es la misma tabla leída al revés (L1–L5). La pantalla muestra la
+tabla del sentido usado y una fila de conversión por cada producción, con
+la regla aplicada y la producción resultante.
+
+### Derivación espejada y equivalencia
+
+Para un `ω` de ejemplo se busca una derivación en la gramática de entrada
+(barrido memoizado sobre `(no terminal, posición)`; en lineal por izquierda
+se lee desde el final) y se muestra la derivación espejada en la resultante.
+La derivación espejada usa las producciones mapeadas **en orden inverso**,
+como en la figura del apunte. Si `ω ∉ L(G)` se muestra un mensaje claro.
+
+El botón **Comprobar equivalencia** compara todos los strings de longitud
+≤ 6 sobre el alfabeto de ambas gramáticas e informa cuántos se compararon y
+cuántos acepta cada una. El botón **Usar como entrada** pasa la gramática
+resultante al editor y cambia la dirección para volver al otro sentido.
+
+> Espejar los lados derechos (`A → aB` ⇒ `A → Ba`) produce el lenguaje
+> reverso `L^R`, no el mismo `L`. La tabla de esta pantalla sí conserva `L`.
+
+La página queda preparada para sumar más adelante la conversión entre
+autómata finito y gramática regular.
+
+## APD → GLC
+
+La pantalla `apd-glc.html` construye una gramática libre de contexto a
+partir de un APD **propio**, aplicando la Tabla 2 de la Unidad IV (SSL3).
+No simplifica la gramática ni convierte autómatas impropios.
+
+### Precondición: APD propio
+
+Una instrucción `q] write (u,q')` es impropia si `q'` rotula una
+instrucción `read`. Si el APD no es propio, la pantalla no aplica ninguna
+regla: lista cada instrucción impropia y pide convertir el APD a propio
+(Proposición 1) antes de continuar. La conversión automática queda fuera
+de alcance.
+
+### Conjuntos y lenguaje
+
+Con `M = (Q, S, U, P, I, F)`:
+
+- `Q` son los estados que rotulan una instrucción, aparecen como sucesores
+  o están en `I` o `F`.
+- `B = I ∪ { q' / q] write (u,q') }`, con el origen de cada elemento.
+- `N = { N(q,q') / q ∈ B, q' ∈ Q }`.
+- `L(M) = ∪ T(q,q')` con `q ∈ I`, `q' ∈ F`.
+
+### Las seis reglas
+
+| Regla | Si M tiene | luego G tiene |
+|---|---|---|
+| 1 | `q] scan (s,q')`, `q ∈ B` | `N(q,q') → s` |
+| 2 | `q"] scan (s,q')`, `q ∈ B` | `N(q,q') → N(q,q") s` |
+| 3 | `q"] write (u,p)` y `p'] read (u,q')`, `q ∈ B` | `N(q,q') → N(q,q") N(p,p')` |
+| 4 | `q] write (u,p)` y `p'] read (u,q')`, `q ∈ B` | `N(q,q') → N(p,p')` |
+| 5 | `q ∈ I`, `q' ∈ F` | `Σ → N(q,q')` |
+| 6 | `I ∩ F ≠ ∅` | `Σ → λ` |
+
+Cada alternativa de una instrucción cuenta como una instrucción aparte. La
+pantalla muestra una sección por regla con tres columnas: condición,
+instrucciones de M que coinciden y producciones de G. Si una regla no genera
+producciones, se muestra **"No se aplica"** con el motivo correspondiente.
+
+### Presentación y alcance
+
+La gramática final se numera en orden R1 a R6, con la regla de origen y el
+total. No se eliminan producciones inútiles: por ejemplo, en `M_cm` el no
+terminal `N(1,1)` queda sin producciones propias y se conserva, como en el
+apunte.
 
 ## Estructura
 
@@ -272,10 +379,14 @@ del AEFND resultante, con los cuatro ejemplos de la cátedra precargados.
 - `apd.html` — página del simulador de APD
 - `cyk.html` — página del simulador CYK
 - `glc.html` — página de transformaciones de GLC
+- `gr.html` — página de gramáticas regulares
+- `apd-glc.html` — página de APD → GLC
 - `css/style.css` — estilos generales y del APD
 - `css/menu.css` — estilos del menú inicial
 - `css/cyk.css` — estilos del simulador CYK
 - `css/glc.css` — estilos de las transformaciones de GLC
+- `css/gr.css` — estilos de gramáticas regulares
+- `css/apdglc.css` — estilos de APD → GLC
 - `css/fa.css` — estilos de la conversión AEF-λ → AEFND
 - `js/parser.js` — traduce la notación del APD (`q] scan (a,2) (b,3)`) al modelo de datos
 - `js/simulator.js` — motor de simulación no determinística (BFS de configuraciones)
@@ -297,6 +408,12 @@ del AEFND resultante, con los cuatro ejemplos de la cátedra precargados.
 - `js/cfg-nongen.js` — autómata `M(G)`, caminos simples y reglas 1/2
 - `js/cfg-render.js` — tablas, conjuntos y gramáticas resultantes de GLC
 - `js/cfg-main.js` — integra la pantalla de transformaciones de GLC
+- `js/gr-linear.js` — clasificación, conversión derecha ↔ izquierda, derivaciones y equivalencia
+- `js/gr-render.js` — tablas de construcción/conversión, derivaciones y resultado de equivalencia
+- `js/gr-main.js` — integra la pantalla de gramáticas regulares
+- `js/apdglc.js` — Tabla 2: B, N y producción de las seis reglas a partir del modelo del APD
+- `js/apdglc-render.js` — instrucciones impropias, B/N/L(M), reglas y gramática resultante
+- `js/apdglc-main.js` — integra la pantalla APD → GLC
 - `js/fa-model.js` — modelo compartido de autómata finito (Q, Σ, δ, I, F)
 - `js/fa-parser.js` — parser del formato de texto de AEF / AEF-λ
 - `js/fa-lambda.js` — λ-clausura, Tablas 1/2/3, F' y AEFND resultante
@@ -311,10 +428,12 @@ npm install
 for f in test/*.js; do node "$f"; done
 ```
 
-947 tests en total, cubriendo parser y simulador del APD, editor gráfico
+1108 tests en total, cubriendo parser y simulador del APD, editor gráfico
 (headless), geometría de curvas, lógica de testing, el núcleo y el parser
 de gramáticas del CYK, el parser de GLC y las transformaciones de inútiles,
-λ y no generativas, el parser y el núcleo de AEF-λ → AEFND (incluida la
-equivalencia M ≡ M' sobre strings de longitud ≤ 6) y smoke tests de
-integración de `apd.html` + `main.js`, `cyk.html` + `cyk-main.js`,
-`glc.html` + `cfg-main.js` y `fa.html` + `fa-main.js`.
+λ y no generativas, la conversión entre gramáticas lineales por derecha e
+izquierda, la construcción de GLC a partir de un APD propio (Tabla 2), el
+parser y el núcleo de AEF-λ → AEFND (incluida la equivalencia M ≡ M' sobre
+strings de longitud ≤ 6) y smoke tests de integración de `apd.html` +
+`main.js`, `cyk.html` + `cyk-main.js`, `glc.html` + `cfg-main.js` y
+`fa.html` + `fa-main.js`.
