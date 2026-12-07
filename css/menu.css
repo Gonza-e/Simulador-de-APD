@@ -1,111 +1,350 @@
 /* =========================================================================
-   Menú inicial — dos tarjetas de entrada a los simuladores.
-   Reutiliza las variables y el fondo de css/style.css.
+   Menú inicial — portada y tarjetas de acceso.
+   Reutiliza variables, fondo y componentes de css/style.css.
    ========================================================================= */
 
 .menu-main {
-  max-width: 1040px;
+  flex: 1 0 auto;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 48px 28px 64px;
+  padding: 46px 28px 72px;
 }
 
-.menu-intro {
-  margin: 0 0 26px;
-  max-width: 72ch;
+/* ---------------------------------------------------------------------
+   Navegación del header
+   --------------------------------------------------------------------- */
+.menu-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.menu-nav a {
+  font-family: var(--font-mono);
+  font-size: 12px;
   color: var(--text-muted);
-  font-size: 14px;
+  text-decoration: none;
+  padding: 8px 13px;
+  border-radius: 999px;
+  transition: color 0.16s ease, background 0.16s ease;
+}
+
+.menu-nav a:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.menu-nav a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------------
+   Portada
+   --------------------------------------------------------------------- */
+.menu-hero {
+  max-width: 840px;
+  margin: 0 auto 58px;
+  text-align: center;
+}
+
+.menu-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 15px 6px 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(198, 245, 111, 0.06);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+}
+
+.menu-badge strong {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.menu-badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+}
+
+.menu-badge-arrow {
+  color: var(--accent);
+}
+
+.menu-badge:hover {
+  border-color: rgba(198, 245, 111, 0.45);
+  background: var(--accent-soft);
+  color: var(--text-primary);
+}
+
+.menu-hero h1 {
+  margin: 24px 0 0;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: clamp(46px, 7.4vw, 84px);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.menu-hero h1 em {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.04em;
+  letter-spacing: -0.015em;
+  color: var(--accent);
+  text-shadow: 0 0 60px rgba(198, 245, 111, 0.25);
+}
+
+.menu-lead {
+  max-width: 58ch;
+  margin: 22px auto 0;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+.menu-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 30px;
+  padding: 13px 26px;
+  border: 1px solid rgba(230, 255, 176, 0.55);
+  border-radius: 999px;
+  background: linear-gradient(145deg, #efffc4, #b9ec60);
+  color: #0a1205;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 14px 38px rgba(150, 210, 60, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.menu-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 48px rgba(150, 210, 60, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.menu-cta:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.menu-points {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 24px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-dim);
+}
+
+.menu-points li::before {
+  content: "✦";
+  margin-right: 7px;
+  color: var(--accent);
+}
+
+/* ---------------------------------------------------------------------
+   Herramientas
+   --------------------------------------------------------------------- */
+.menu-tools-title {
+  margin: 0 0 18px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--text-dim);
 }
 
 .menu-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 18px;
 }
 
 .menu-card {
   position: relative;
+  grid-column: span 2;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 26px 24px 22px;
-  background: var(--bg-panel);
+  gap: 12px;
+  padding: 24px 22px 20px;
+  overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(24, 36, 25, 0.62), rgba(10, 16, 11, 0.48));
   color: var(--text-primary);
   text-decoration: none;
-  overflow: hidden;
-  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* Barra de acento superior, como el borde de un instrumento. */
-.menu-card::before {
+.menu-card:nth-child(4),
+.menu-card:nth-child(5) {
+  grid-column: span 3;
+}
+
+/* Halo de musgo y anillos tenues, como las tarjetas de la referencia. */
+.menu-card::after {
   content: "";
   position: absolute;
-  inset: 0 0 auto 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--accent), transparent);
-  opacity: 0.65;
-  transition: opacity 0.16s ease;
+  inset: auto -25% -58% -25%;
+  height: 78%;
+  background:
+    repeating-radial-gradient(
+      circle at 50% 50%,
+      transparent 0 20px,
+      rgba(198, 245, 111, 0.06) 20px 21px
+    ),
+    radial-gradient(circle at 50% 55%, rgba(198, 245, 111, 0.2), transparent 62%);
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 .menu-card:hover,
 .menu-card:focus-visible {
-  transform: translateY(-3px);
-  border-color: var(--accent);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  transform: translateY(-4px);
+  border-color: rgba(198, 245, 111, 0.45);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45),
+    0 0 46px rgba(198, 245, 111, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
   outline: none;
 }
 
-.menu-card:hover::before,
-.menu-card:focus-visible::before {
-  opacity: 1;
+.menu-card:hover::after,
+.menu-card:focus-visible::after {
+  opacity: 0.85;
+  transform: translateY(-6px);
+}
+
+.menu-card > * {
+  position: relative;
+  z-index: 1;
 }
 
 .menu-card-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   align-self: flex-start;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(230, 255, 176, 0.5);
+  border-radius: 12px;
+  background: linear-gradient(145deg, #efffc4, #b9ec60);
+  color: #0a1205;
   font-family: var(--font-mono);
   font-weight: 700;
-  font-size: 15px;
-  color: var(--accent);
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-dim);
-  border-radius: 5px;
-  padding: 1px 7px;
+  font-size: 13px;
+  box-shadow: 0 0 24px rgba(198, 245, 111, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
 .menu-card h2 {
-  margin: 2px 0 0;
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  margin: 4px 0 0;
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
 }
 
 .menu-card p {
   margin: 0;
   color: var(--text-muted);
   font-size: 13.5px;
-  line-height: 1.55;
+  line-height: 1.6;
 }
 
 .menu-card code {
   font-family: var(--font-mono);
   color: var(--accent);
   background: var(--accent-soft);
-  border-radius: 3px;
+  border-radius: 5px;
   padding: 0 4px;
 }
 
 .menu-card-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin-top: auto;
-  padding-top: 14px;
+  padding-top: 18px;
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
-  color: var(--action);
+  color: var(--accent);
+}
+
+.menu-card:hover .menu-card-cta {
+  color: var(--text-primary);
+}
+
+/* ---------------------------------------------------------------------
+   Responsive
+   --------------------------------------------------------------------- */
+@media (max-width: 980px) {
+  .menu-card,
+  .menu-card:nth-child(4),
+  .menu-card:nth-child(5) {
+    grid-column: span 3;
+  }
+
+  .menu-hero {
+    margin-bottom: 46px;
+  }
 }
 
 @media (max-width: 640px) {
   .menu-main {
-    padding: 30px 18px 48px;
+    padding: 32px 18px 52px;
+  }
+
+  .menu-nav {
+    display: none;
+  }
+
+  .menu-card,
+  .menu-card:nth-child(4),
+  .menu-card:nth-child(5) {
+    grid-column: span 6;
+  }
+
+  .menu-hero h1 {
+    font-size: clamp(42px, 12vw, 62px);
+  }
+
+  .menu-lead {
+    font-size: 14px;
+  }
+
+  .menu-points {
+    font-size: 11px;
   }
 }

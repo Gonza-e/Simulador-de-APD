@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link
-  href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+  href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap"
   rel="stylesheet"
 />
 <link rel="stylesheet" href="css/style.css" />
@@ -18,70 +18,96 @@
     <div class="pda-header-title">
       <span class="pda-brand-mark">S&amp;S]</span>
       <div>
-        <h1>Simuladores de Sintaxis y Semántica de Lenguajes</h1>
-        <p class="pda-subtitle">autómatas push-down · algoritmo CYK · transformaciones de GLC · gramáticas regulares · APD → GLC</p>
+        <h1>Sintaxis y Semántica</h1>
+        <p class="pda-subtitle">simuladores · UTN FRRe</p>
       </div>
     </div>
+    <nav class="menu-nav" aria-label="Navegación del menú">
+      <a href="#herramientas">Herramientas</a>
+      <a href="apd-glc.html">Novedad</a>
+    </nav>
   </header>
 
   <main class="menu-main">
-    <p class="menu-intro">
-      Elegí una herramienta. Los simuladores funcionan directamente en el navegador,
-      sin instalación ni servidor.
-    </p>
-
-    <div class="menu-grid">
-      <a class="menu-card" href="apd.html">
-        <span class="menu-card-tag">1]</span>
-        <h2>Simulador de APD</h2>
-        <p>
-          Autómatas Push-Down con instrucciones <code>scan</code> / <code>write</code> /
-          <code>read</code>, edición gráfica del autómata, no-determinismo y árbol de
-          configuraciones.
-        </p>
-        <span class="menu-card-cta">Abrir simulador →</span>
+    <section class="menu-hero">
+      <a class="menu-badge" href="apd-glc.html">
+        <span class="menu-badge-dot"></span>
+        <span><strong>Nuevo</strong> · APD → GLC ya disponible</span>
+        <span class="menu-badge-arrow">→</span>
       </a>
 
-      <a class="menu-card" href="cyk.html">
-        <span class="menu-card-tag">2]</span>
-        <h2>Simulador CYK</h2>
-        <p>
-          Algoritmo Cocke-Younger-Kasami para gramáticas en Forma Normal de Chomsky:
-          tabla triangular, traza de cada celda y decisión de pertenencia.
-        </p>
-        <span class="menu-card-cta">Abrir simulador →</span>
-      </a>
+      <h1>Lenguajes que<br /><em>cobran vida</em>.</h1>
 
-      <a class="menu-card" href="glc.html">
-        <span class="menu-card-tag">3]</span>
-        <h2>Transformaciones de GLC</h2>
-        <p>
-          Eliminación de producciones inútiles, λ y no generativas sobre gramáticas
-          libres de contexto, con la traza de cada iteración y la gramática resultante.
-        </p>
-        <span class="menu-card-cta">Abrir simulador →</span>
-      </a>
+      <p class="menu-lead">
+        Cinco simuladores para autómatas, gramáticas y análisis sintáctico.
+        Editá, ejecutá y entendé cada paso, sin instalar nada.
+      </p>
 
-      <a class="menu-card" href="gr.html">
-        <span class="menu-card-tag">4]</span>
-        <h2>Gramáticas regulares</h2>
-        <p>
-          Conversión entre gramática lineal por derecha y por izquierda con la tabla
-          del apunte, derivación espejada y comprobación de equivalencia.
-        </p>
-        <span class="menu-card-cta">Abrir simulador →</span>
-      </a>
+      <a class="menu-cta" href="#herramientas">Explorar simuladores <span>→</span></a>
 
-      <a class="menu-card" href="apd-glc.html">
-        <span class="menu-card-tag">5]</span>
-        <h2>APD → GLC</h2>
-        <p>
-          Construcción de una gramática libre de contexto a partir de un APD propio,
-          aplicando las seis reglas de la Tabla 2 con B, N y la traza por regla.
-        </p>
-        <span class="menu-card-cta">Abrir simulador →</span>
-      </a>
-    </div>
+      <ul class="menu-points">
+        <li>Sin instalación</li>
+        <li>Todo en el navegador</li>
+        <li>Compatible con GitHub Pages</li>
+      </ul>
+    </section>
+
+    <section id="herramientas" class="menu-tools" aria-labelledby="menu-tools-title">
+      <h2 id="menu-tools-title" class="menu-tools-title">Herramientas</h2>
+
+      <div class="menu-grid">
+        <a class="menu-card" href="apd.html">
+          <span class="menu-card-tag">1]</span>
+          <h2>Simulador de APD</h2>
+          <p>
+            Autómatas Push-Down con instrucciones <code>scan</code> / <code>write</code> /
+            <code>read</code>, edición gráfica del autómata, no-determinismo y árbol de
+            configuraciones.
+          </p>
+          <span class="menu-card-cta">Abrir simulador →</span>
+        </a>
+
+        <a class="menu-card" href="cyk.html">
+          <span class="menu-card-tag">2]</span>
+          <h2>Simulador CYK</h2>
+          <p>
+            Algoritmo Cocke-Younger-Kasami para gramáticas en Forma Normal de Chomsky:
+            tabla triangular, traza de cada celda y decisión de pertenencia.
+          </p>
+          <span class="menu-card-cta">Abrir simulador →</span>
+        </a>
+
+        <a class="menu-card" href="glc.html">
+          <span class="menu-card-tag">3]</span>
+          <h2>Transformaciones de GLC</h2>
+          <p>
+            Eliminación de producciones inútiles, λ y no generativas sobre gramáticas
+            libres de contexto, con la traza de cada iteración y la gramática resultante.
+          </p>
+          <span class="menu-card-cta">Abrir simulador →</span>
+        </a>
+
+        <a class="menu-card" href="gr.html">
+          <span class="menu-card-tag">4]</span>
+          <h2>Gramáticas regulares</h2>
+          <p>
+            Conversión entre gramática lineal por derecha y por izquierda con la tabla
+            del apunte, derivación espejada y comprobación de equivalencia.
+          </p>
+          <span class="menu-card-cta">Abrir simulador →</span>
+        </a>
+
+        <a class="menu-card" href="apd-glc.html">
+          <span class="menu-card-tag">5]</span>
+          <h2>APD → GLC</h2>
+          <p>
+            Construcción de una gramática libre de contexto a partir de un APD propio,
+            aplicando las seis reglas de la Tabla 2 con B, N y la traza por regla.
+          </p>
+          <span class="menu-card-cta">Abrir simulador →</span>
+        </a>
+      </div>
+    </section>
   </main>
 
   <footer class="pda-footer">
