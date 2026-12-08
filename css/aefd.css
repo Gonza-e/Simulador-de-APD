@@ -1,0 +1,461 @@
+/* =========================================================================
+   AEFND → AEFD — estilos específicos.
+   Reutiliza variables, paneles, botones y mensajes de css/style.css.
+   ========================================================================= */
+
+.aefd-main {
+  max-width: 1240px;
+}
+
+.aefd-intro {
+  margin: 0 0 14px;
+  max-width: 95ch;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.aefd-intro code,
+.aefd-text-help code,
+.pda-graph-hint code {
+  font-family: var(--font-mono);
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 3px;
+  padding: 0 4px;
+}
+
+.aefd-graph-canvas {
+  height: 460px;
+}
+
+/* ---------------------------------------------------------------------
+   Ejemplos y editor de texto opcional
+   --------------------------------------------------------------------- */
+.aefd-example-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.aefd-example-label {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+}
+
+.aefd-example-select {
+  min-width: 280px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.aefd-text-panel {
+  margin-top: 14px;
+  background: var(--bg-panel-alt);
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 12px 16px;
+}
+
+.aefd-text-summary {
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.aefd-text-summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.aefd-text-help {
+  margin: 12px 0 8px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.aefd-textarea {
+  min-height: 170px;
+  resize: vertical;
+  line-height: 1.6;
+  tab-size: 2;
+}
+
+.aefd-text-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.aefd-messages {
+  margin-top: 14px;
+}
+
+.aefd-messages:empty {
+  margin-top: 0;
+}
+
+/* ---------------------------------------------------------------------
+   Conversión y paso a paso
+   --------------------------------------------------------------------- */
+.aefd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.aefd-step-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.aefd-step-controls[hidden],
+.aefd-results[hidden] {
+  display: none !important;
+}
+
+.aefd-step-status {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.aefd-active {
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+  background: var(--accent-soft) !important;
+}
+
+/* ---------------------------------------------------------------------
+   Resultados
+   --------------------------------------------------------------------- */
+.aefd-results {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.aefd-results[hidden] {
+  display: none !important;
+}
+
+.aefd-block {
+  min-width: 0;
+}
+
+.aefd-subtitle {
+  margin: 0 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-soft);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+}
+
+/* ---------------------------------------------------------------------
+   Árbol de conjuntos accesibles
+   --------------------------------------------------------------------- */
+.aefd-tree {
+  overflow-x: auto;
+  padding: 6px;
+  background: rgba(4, 7, 5, 0.42);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+}
+
+.aefd-tree-svg {
+  display: block;
+  max-width: none;
+}
+
+.aefd-tree-edge {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.4;
+}
+
+.aefd-tree-edge-repeat {
+  stroke: var(--text-dim);
+  stroke-dasharray: 5 4;
+}
+
+.aefd-tree-edge-label {
+  fill: var(--accent);
+  stroke: var(--bg-canvas);
+  stroke-width: 4px;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.aefd-tree-node-box {
+  fill: var(--bg-panel-alt);
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+
+.aefd-tree-label {
+  fill: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.aefd-tree-node-final .aefd-tree-node-box {
+  stroke: var(--action);
+  stroke-width: 2;
+}
+
+.aefd-tree-node-trap .aefd-tree-node-box {
+  stroke: var(--text-dim);
+}
+
+.aefd-tree-node-repeat .aefd-tree-node-box {
+  fill: transparent;
+  stroke: var(--text-dim);
+  stroke-dasharray: 4 3;
+}
+
+.aefd-tree-node-repeat .aefd-tree-label {
+  fill: var(--text-dim);
+  text-decoration: line-through;
+}
+
+.aefd-tree-analyzed {
+  fill: var(--warning);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+}
+
+/* ---------------------------------------------------------------------
+   Tabla del AEFD
+   --------------------------------------------------------------------- */
+.aefd-table-wrap {
+  overflow-x: auto;
+  padding: 4px 12px;
+  background: rgba(4, 7, 5, 0.42);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+}
+
+.aefd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.aefd-table th,
+.aefd-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-soft);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.aefd-table th {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  border-bottom-color: var(--border);
+}
+
+.aefd-table tbody tr:hover {
+  background: rgba(201, 247, 111, 0.05);
+}
+
+.aefd-table .aefd-corner {
+  width: 60px;
+}
+
+.aefd-row-label {
+  text-align: left !important;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.aefd-row-initial .aefd-row-label {
+  color: var(--text-primary);
+}
+
+.aefd-row-initial .aefd-row-label::before {
+  content: "→ ";
+  color: var(--accent);
+}
+
+.aefd-cell-empty-set {
+  color: var(--text-dim);
+}
+
+.aefd-final-cell {
+  color: var(--action);
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------------
+   Diagrama del AEFD
+   --------------------------------------------------------------------- */
+.aefd-diagram {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.aefd-automaton-viewport {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.aefd-automaton-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background:
+    radial-gradient(60% 70% at 50% 40%, rgba(77, 122, 46, 0.12), transparent 72%),
+    var(--bg-canvas);
+  border: 1px solid var(--border-soft);
+  border-radius: 18px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+.aefd-state-circle {
+  fill: var(--bg-panel-alt);
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+
+.aefd-state-initial .aefd-state-circle {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.aefd-state-final .aefd-state-circle {
+  stroke: var(--action);
+  stroke-width: 2;
+}
+
+.aefd-state-final-inner {
+  fill: none;
+  stroke: var(--action);
+  stroke-width: 1.5;
+}
+
+.aefd-state-label {
+  fill: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.aefd-edge {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.4;
+}
+
+.aefd-edge-bidirectional {
+  stroke: var(--accent-dim);
+}
+
+.aefd-edge-self {
+  stroke: var(--text-dim);
+}
+
+.aefd-edge-label {
+  fill: var(--text-muted);
+  stroke: var(--bg-canvas);
+  stroke-width: 4px;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.aefd-initial-arrow {
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+
+.aefd-arrow-head {
+  fill: var(--text-muted);
+}
+
+.aefd-diagram-caption {
+  margin: 10px 0 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.aefd-caption-label {
+  color: var(--text-dim);
+}
+
+.aefd-caption-value {
+  font-family: var(--font-mono);
+  color: var(--accent);
+}
+
+/* ---------------------------------------------------------------------
+   Notas
+   --------------------------------------------------------------------- */
+.aefd-note {
+  margin: 10px 0 0;
+  padding: 10px 13px;
+  background: var(--bg-panel-alt);
+  border: 1px solid var(--border-soft);
+  border-left: 3px solid var(--accent-dim);
+  border-radius: 12px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.aefd-note-final {
+  border-left-color: var(--action);
+}
+
+.aefd-note-trap {
+  border-left-color: var(--text-dim);
+}
+
+/* ---------------------------------------------------------------------
+   Responsive
+   --------------------------------------------------------------------- */
+@media (max-width: 820px) {
+  .aefd-example-select {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .aefd-step-status {
+    margin-left: 0;
+    width: 100%;
+  }
+}

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AEFND → AEFD · Conjuntos accesibles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap"
+  rel="stylesheet"
+/>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/aefd.css" />
+</head>
+<body>
+  <header class="pda-header pda-header-wide">
+    <div class="pda-header-title">
+      <span class="pda-brand-mark">AF]</span>
+      <div>
+        <h1>AEFND → AEFD</h1>
+        <p class="pda-subtitle">
+          construcción por conjuntos accesibles · editor gráfico · paso a paso
+        </p>
+      </div>
+    </div>
+    <div class="pda-header-actions">
+      <a class="pda-back-link" href="index.html">← Volver al menú</a>
+    </div>
+  </header>
+
+  <main class="pda-main aefd-main">
+    <section class="pda-panel" id="section-editor">
+      <h2 class="pda-section-title">
+        <span class="pda-tag">1]</span> autómata de entrada
+      </h2>
+
+      <p class="aefd-intro">
+        Armá un AEF no determinístico sin transiciones λ. Cada conjunto
+        accesible se calcula como
+        <code>X[σs] = { q' / q –s→ q' para algún q ∈ X[σ] }</code>; el
+        conjunto vacío, si aparece, es el estado trampa ∅.
+      </p>
+
+      <div class="pda-graph-toolbar">
+        <button id="btn-add-state" class="pda-btn pda-btn-secondary" type="button">
+          + Estado
+        </button>
+        <button id="btn-connect" class="pda-btn pda-btn-secondary" type="button">
+          + Transición
+        </button>
+        <button id="btn-toggle-initial" class="pda-btn pda-btn-ghost" type="button">
+          Inicial ⇄
+        </button>
+        <button id="btn-toggle-final" class="pda-btn pda-btn-ghost" type="button">
+          Final ⇄
+        </button>
+        <button id="btn-delete-selected" class="pda-btn pda-btn-danger" type="button">
+          Eliminar
+        </button>
+        <button id="btn-reset-curve" class="pda-btn pda-btn-ghost" type="button">
+          Restablecer curva
+        </button>
+        <button id="btn-clear" class="pda-btn pda-btn-ghost" type="button">
+          Limpiar
+        </button>
+      </div>
+
+      <div class="pda-graph-subbar">
+        <span class="pda-graph-hint">
+          <strong>+ Transición</strong>: click en un estado y luego en otro
+          (o el mismo, para un bucle); los símbolos se separan con coma
+          (<code>0,1</code>). Arrastrá sobre una transición para doblarla;
+          doble click para cambiarle los símbolos.
+        </span>
+      </div>
+
+      <div id="graph-canvas" class="pda-graph-canvas aefd-graph-canvas"></div>
+
+      <div class="aefd-example-row">
+        <label class="aefd-example-label" for="example-select">Ejemplo</label>
+        <select id="example-select" class="pda-select aefd-example-select">
+          <option value="1">Ejemplo 1 — resolución manual (con trampa)</option>
+          <option value="2">Ejemplo 2 — subcadena 0110 (apunte)</option>
+          <option value="3">Ejemplo 3 — varios iniciales y ∅</option>
+          <option value="4">Ejemplo 4 — determinístico incompleto</option>
+        </select>
+        <button id="btn-load-example" class="pda-btn pda-btn-secondary" type="button">
+          Cargar ejemplo
+        </button>
+      </div>
+
+      <details id="text-panel" class="aefd-text-panel">
+        <summary class="aefd-text-summary">Ver / importar como texto</summary>
+        <p class="aefd-text-help">
+          Formato de <code>fa-parser</code>: una transición por línea
+          (<code>A, a -&gt; B</code>) y las declaraciones
+          <code>I = {…}</code> y <code>F = {…}</code>. Sirve para copiar,
+          pegar o importar al editor.
+        </p>
+        <textarea
+          id="aefd-text"
+          class="pda-textarea pda-code aefd-textarea"
+          spellcheck="false"
+          aria-label="Autómata finito en formato de texto"
+        ></textarea>
+        <div class="aefd-text-actions">
+          <button id="btn-refresh-text" class="pda-btn pda-btn-ghost" type="button">
+            Actualizar desde el editor
+          </button>
+          <button id="btn-import-text" class="pda-btn pda-btn-primary" type="button">
+            Importar al editor
+          </button>
+        </div>
+      </details>
+
+      <div id="aefd-messages" class="pda-messages aefd-messages" aria-live="polite"></div>
+    </section>
+
+    <section class="pda-panel" id="section-convert">
+      <h2 class="pda-section-title">
+        <span class="pda-tag">2]</span> conversión
+      </h2>
+
+      <div class="aefd-actions">
+        <button id="btn-convert" class="pda-btn pda-btn-primary" type="button">
+          Convertir
+        </button>
+        <button id="btn-step" class="pda-btn pda-btn-secondary" type="button">
+          Paso a paso
+        </button>
+      </div>
+
+      <div id="step-controls" class="aefd-step-controls" hidden>
+        <button id="btn-step-prev" class="pda-btn pda-btn-ghost" type="button">
+          Paso anterior
+        </button>
+        <button id="btn-step-next" class="pda-btn pda-btn-secondary" type="button">
+          Paso siguiente
+        </button>
+        <button id="btn-step-all" class="pda-btn pda-btn-ghost" type="button">
+          Mostrar todo
+        </button>
+        <span id="step-status" class="aefd-step-status"></span>
+      </div>
+    </section>
+
+    <section class="pda-panel aefd-results" id="aefd-results" hidden>
+      <h2 class="pda-section-title">
+        <span class="pda-tag">3]</span> resultado
+      </h2>
+
+      <div class="aefd-block">
+        <h3 class="aefd-subtitle">Árbol de conjuntos accesibles</h3>
+        <div id="aefd-tree" class="aefd-tree"></div>
+      </div>
+
+      <div class="aefd-block">
+        <h3 class="aefd-subtitle">Tabla del AEFD</h3>
+        <div id="aefd-table"></div>
+      </div>
+
+      <div class="aefd-block">
+        <h3 class="aefd-subtitle">Diagrama del AEFD</h3>
+        <div id="aefd-diagram" class="aefd-diagram"></div>
+      </div>
+
+      <div class="aefd-block">
+        <h3 class="aefd-subtitle">Notas</h3>
+        <div id="aefd-notes"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pda-footer">
+    <p>
+      Orden en pantalla: editor del AEFND → árbol de conjuntos accesibles →
+      tabla → diagrama del AEFD → notas.
+    </p>
+  </footer>
+
+  <div id="modal-root"></div>
+
+  <!-- Librerías de terceros (CDN). cytoscape-edgehandles necesita lodash. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.17.21/lodash.min.js"></script>
+  <script src="https://unpkg.com/cytoscape@3.34.0/dist/cytoscape.min.js"></script>
+  <script src="https://unpkg.com/cytoscape-edgehandles@4.0.1/cytoscape-edgehandles.js"></script>
+
+  <!-- Módulos propios, en orden de dependencia -->
+  <script src="js/fa-model.js"></script>
+  <script src="js/fa-parser.js"></script>
+  <script src="js/fa-subset.js"></script>
+  <script src="js/curve-geometry.js"></script>
+  <script src="js/fa-graph-model.js"></script>
+  <script src="js/fa-graph-editor.js"></script>
+  <script src="js/svg-automaton.js"></script>
+  <script src="js/aefd-render.js"></script>
+  <script src="js/aefd-main.js"></script>
+</body>
+</html>

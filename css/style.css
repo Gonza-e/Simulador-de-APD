@@ -854,3 +854,69 @@ tr.pda-row-rejected td:nth-child(2) {
     height: 360px;
   }
 }
+
+/* -------------------------------------------------------------------------
+   Autómatas SVG compartidos: contenedor con zoom y paneo
+   ------------------------------------------------------------------------- */
+.automaton-viewport {
+  position: relative;
+  width: 100%;
+}
+
+.automaton-controls {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  background: rgba(4, 7, 5, 0.78);
+  backdrop-filter: blur(6px);
+}
+
+.automaton-zoom-btn {
+  appearance: none;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.automaton-zoom-btn:hover {
+  color: var(--text-primary);
+  background: rgba(201, 247, 111, 0.1);
+  border-color: rgba(201, 247, 111, 0.24);
+}
+
+.automaton-zoom-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.automaton-zoomable {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.automaton-zoomable.fa-automaton-panning,
+.automaton-zoomable.aefd-automaton-panning,
+.automaton-zoomable.glc-automaton-panning,
+.automaton-zoomable.fc-automaton-panning {
+  cursor: grabbing;
+}
