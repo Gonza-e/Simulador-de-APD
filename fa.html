@@ -14,12 +14,14 @@
 <link rel="stylesheet" href="css/fa.css" />
 </head>
 <body>
-  <header class="pda-header">
+  <header class="pda-header pda-header-wide">
     <div class="pda-header-title">
       <span class="pda-brand-mark">AF]</span>
       <div>
         <h1>AEF-λ → AEF no determinístico</h1>
-        <p class="pda-subtitle">método de 3 tablas · λ-clausura · según el apunte</p>
+        <p class="pda-subtitle">
+          método de 3 tablas · λ-clausura · editor gráfico · según el apunte
+        </p>
       </div>
     </div>
     <div class="pda-header-actions">
@@ -34,40 +36,51 @@
       </h2>
 
       <p class="fa-intro">
-        Se calcula la λ-clausura de cada estado, la tabla
-        <code>P(λ[q], s)</code> y la tabla <code>P'(q, s) = λ[P(λ[q], s)]</code>.
-        El AEFND resultante conserva los estados y los iniciales; los finales se
-        recalculan con <code>F' = { q / λ[q] ∩ F ≠ ∅ }</code>.
+        Armá un AEF-λ con transiciones λ y transiciones con símbolos. Se calcula
+        la λ-clausura de cada estado, la tabla <code>P(λ[q], s)</code> y la
+        tabla <code>P'(q, s) = λ[P(λ[q], s)]</code>. El AEFND resultante
+        conserva los estados y los iniciales; los finales se recalculan con
+        <code>F' = { q / λ[q] ∩ F ≠ ∅ }</code>.
       </p>
 
-      <div class="fa-editor">
-        <textarea
-          id="fa-source"
-          class="pda-textarea pda-code"
-          spellcheck="false"
-          aria-label="Autómata finito con transiciones lambda"
-        ></textarea>
-
-        <aside class="fa-help">
-          <p>
-            <strong>Entrada:</strong> una transición por línea,
-            <code>A, a -&gt; B</code> o con varios destinos
-            <code>A, a -&gt; B, C</code>. Acepta <code>-&gt;</code> o
-            <code>→</code>.
-          </p>
-          <p>
-            La transición vacía se escribe <code>λ</code>,
-            <code>lambda</code> o <code>ε</code>. Después van
-            <code>I = {A}</code> y <code>F = {C}</code>.
-          </p>
-          <p>
-            Estados = identificadores alfanuméricos. Símbolos = un solo carácter
-            alfanumérico (letra o dígito).
-          </p>
-        </aside>
+      <div class="pda-graph-toolbar">
+        <button id="fa-add-state" class="pda-btn pda-btn-secondary" type="button">
+          + Estado
+        </button>
+        <button id="fa-connect" class="pda-btn pda-btn-secondary" type="button">
+          + Transición
+        </button>
+        <button id="fa-toggle-initial" class="pda-btn pda-btn-ghost" type="button">
+          Inicial ⇄
+        </button>
+        <button id="fa-toggle-final" class="pda-btn pda-btn-ghost" type="button">
+          Final ⇄
+        </button>
+        <button id="fa-delete-selected" class="pda-btn pda-btn-danger" type="button">
+          Eliminar
+        </button>
+        <button id="fa-reset-curve" class="pda-btn pda-btn-ghost" type="button">
+          Restablecer curva
+        </button>
+        <button id="fa-clear" class="pda-btn pda-btn-ghost" type="button">
+          Limpiar
+        </button>
       </div>
 
-      <div class="fa-actions">
+      <div class="pda-graph-subbar">
+        <span class="pda-graph-hint">
+          <strong>+ Transición</strong>: click en un estado y luego en otro
+          (o el mismo, para un bucle). Los símbolos se separan con coma
+          (<code>0,1</code>) y <code>λ</code> también se puede escribir como
+          <code>lambda</code> o <code>ε</code>. Si dejás el campo vacío y
+          presionás <strong>Enter</strong>, la transición es λ. Arrastrá sobre
+          una transición para doblarla; doble click para cambiarle los símbolos.
+        </span>
+      </div>
+
+      <div id="fa-graph-canvas" class="pda-graph-canvas fa-graph-canvas"></div>
+
+      <div class="fa-example-row">
         <label class="fa-example-label" for="fa-example">Ejemplo</label>
         <select id="fa-example" class="pda-select fa-example">
           <option value="1">Ejemplo 1 — dos iniciales (cátedra)</option>
@@ -75,10 +88,38 @@
           <option value="3">Ejemplo 3 — a*b*c* con 1, 2, 3</option>
           <option value="4">Ejemplo 4 — parcial 10p.1</option>
         </select>
+        <button id="fa-load-example" class="pda-btn pda-btn-secondary" type="button">
+          Cargar ejemplo
+        </button>
         <button id="fa-solve" class="pda-btn pda-btn-primary" type="button">
           Resolver
         </button>
       </div>
+
+      <details id="fa-text-panel" class="fa-text-panel">
+        <summary class="fa-text-summary">Ver / importar como texto</summary>
+        <p class="fa-text-help">
+          Una transición por línea, <code>A, a -&gt; B</code> o con varios
+          destinos <code>A, a -&gt; B, C</code>. Acepta <code>-&gt;</code> o
+          <code>→</code>; la transición vacía se escribe <code>λ</code>,
+          <code>lambda</code> o <code>ε</code>. Después van
+          <code>I = {A}</code> y <code>F = {C}</code>.
+        </p>
+        <textarea
+          id="fa-text"
+          class="pda-textarea pda-code fa-textarea"
+          spellcheck="false"
+          aria-label="Autómata finito con transiciones lambda en formato de texto"
+        ></textarea>
+        <div class="fa-text-actions">
+          <button id="fa-refresh-text" class="pda-btn pda-btn-ghost" type="button">
+            Actualizar desde el editor
+          </button>
+          <button id="fa-import-text" class="pda-btn pda-btn-primary" type="button">
+            Importar al editor
+          </button>
+        </div>
+      </details>
 
       <div id="fa-messages" class="pda-messages fa-messages" aria-live="polite"></div>
 
@@ -127,15 +168,25 @@
 
   <footer class="pda-footer">
     <p>
-      Orden en pantalla: AEF-λ → λ-clausura → Tabla 1 → Tabla 2 → Tabla 3 →
-      detalle celda a celda → AEFND.
+      Orden en pantalla: editor del AEF-λ → λ-clausura → Tabla 1 → Tabla 2 →
+      Tabla 3 → detalle celda a celda → AEFND.
     </p>
   </footer>
+
+  <div id="modal-root"></div>
+
+  <!-- Librerías de terceros (CDN). cytoscape-edgehandles necesita lodash. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.17.21/lodash.min.js"></script>
+  <script src="https://unpkg.com/cytoscape@3.34.0/dist/cytoscape.min.js"></script>
+  <script src="https://unpkg.com/cytoscape-edgehandles@4.0.1/cytoscape-edgehandles.js"></script>
 
   <!-- Módulos propios, en orden de dependencia -->
   <script src="js/fa-model.js"></script>
   <script src="js/fa-parser.js"></script>
   <script src="js/fa-lambda.js"></script>
+  <script src="js/curve-geometry.js"></script>
+  <script src="js/fa-graph-model.js"></script>
+  <script src="js/fa-graph-editor.js"></script>
   <script src="js/svg-automaton.js"></script>
   <script src="js/fa-render.js"></script>
   <script src="js/fa-main.js"></script>

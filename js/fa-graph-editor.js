@@ -1,7 +1,7 @@
 /**
  * fa-graph-editor.js
  * -----------------------------------------------------------------------
- * Editor gráfico interactivo de un AEFND sobre Cytoscape.js.
+ * Editor gráfico interactivo de un AEF / AEF-λ sobre Cytoscape.js.
  *
  * Sigue los mismos patrones que el editor del APD, pero es un módulo
  * aparte para no modificarlo:
@@ -10,6 +10,7 @@
  *     click dos veces en el mismo estado = auto-bucle)
  *   - varios estados iniciales y finales
  *   - transiciones paralelas agrupadas en una arista con rótulo "0,1"
+ *   - con options.allowLambda, admite λ y convierte el campo vacío en λ
  *   - círculo arrastrable para doblar cada transición (curve-geometry.js)
  *   - "Restablecer curva" para volver al abanico automático
  *   - triángulo de estado inicial y doble círculo para los finales
@@ -41,6 +42,7 @@
   const INITIAL_ARROW_DISTANCE = 36;
   const STATE_PATTERN = /^[A-Za-z0-9]+$/;
   const SYMBOL_PATTERN = /^[A-Za-z0-9]$/;
+  const LAMBDA = "λ";
 
   const styleFns = {
     nodeBackgroundColor() {
@@ -236,6 +238,14 @@
         },
       },
       {
+        selector: "edge[?isLambda][!isAnchor][!isGuide]",
+        style: {
+          "line-style": "dashed",
+          "line-color": "#22d3ee",
+          "target-arrow-color": "#22d3ee",
+        },
+      },
+      {
         selector: "edge:selected",
         style: {
           "line-color": "#22d3ee",
@@ -254,22 +264,35 @@
     }
   }
 
-  function normalizeSymbols(value) {
+  function normalizeSymbols(value, options) {
+    const allowLambda = !!(options && options.allowLambda);
     const raw = FAGraphModel.splitSymbols(value);
+
     if (raw.length === 0) {
-      throw new Error("El símbolo de la transición no puede estar vacío.");
+      if (allowLambda) {
+        return [LAMBDA];
+      }
+      throw new Error(
+        "El símbolo de la transición no puede estar vacío: un AEFND no admite transiciones λ. Usá el simulador AEF-λ → AEFND."
+      );
     }
 
     const symbols = [];
     raw.forEach(function (symbol) {
       const isLambda =
-        symbol === "λ" ||
+        symbol === LAMBDA ||
         symbol === "ε" ||
         symbol.toLowerCase() === "lambda";
       if (isLambda) {
-        throw new Error(
-          "No se permiten transiciones λ: usá el simulador AEF-λ → AEFND."
-        );
+        if (!allowLambda) {
+          throw new Error(
+            "No se permiten transiciones λ: usá el simulador AEF-λ → AEFND."
+          );
+        }
+        if (symbols.indexOf(LAMBDA) === -1) {
+          symbols.push(LAMBDA);
+        }
+        return;
       }
       if (!SYMBOL_PATTERN.test(symbol)) {
         throw new Error(
@@ -296,6 +319,7 @@
 
       this._cytoscapeLib = options.cytoscape;
       this._edgeCounter = 0;
+      this._allowLambda = !!options.allowLambda;
       this._listeners = { change: [], edgeDoubleClick: [] };
 
       this.cy = this._cytoscapeLib({
@@ -613,7 +637,7 @@
         addedEdge.remove();
 
         const applySymbols = (symbols) => {
-          if (symbols === null || symbols === undefined || symbols === "") {
+          if (symbols === null || symbols === undefined) {
             return;
           }
           try {
@@ -861,7 +885,9 @@
         throw new Error('No existe el estado destino "' + toId + '".');
       }
 
-      const normalized = normalizeSymbols(symbols);
+      const normalized = normalizeSymbols(symbols, {
+        allowLambda: this._allowLambda,
+      });
 
       let edge = null;
       this.cy.edges("[!isAnchor][!isGuide]").forEach(function (candidate) {
@@ -883,6 +909,7 @@
         });
         edge.data("symbols", merged);
         edge.data("symbol", merged.join(","));
+        edge.data("isLambda", merged.indexOf(LAMBDA) !== -1);
         this._recomputeEdgeFanning();
         this._emitChange();
         return edge.id();
@@ -897,6 +924,7 @@
           target: toId,
           symbols: normalized,
           symbol: normalized.join(","),
+          isLambda: normalized.indexOf(LAMBDA) !== -1,
           isAnchor: false,
         },
       });
@@ -920,9 +948,12 @@
       if (edge.length === 0 || edge.data("isGuide")) {
         throw new Error('No existe la transición "' + edgeId + '".');
       }
-      const normalized = normalizeSymbols(symbols);
+      const normalized = normalizeSymbols(symbols, {
+        allowLambda: this._allowLambda,
+      });
       edge.data("symbols", normalized);
       edge.data("symbol", normalized.join(","));
+      edge.data("isLambda", normalized.indexOf(LAMBDA) !== -1);
       this._emitChange();
     }
 
@@ -1012,6 +1043,7 @@
   FAGraphEditor.normalizeSymbols = normalizeSymbols;
   FAGraphEditor.resolveMaybePromise = resolveMaybePromise;
   FAGraphEditor.INITIAL_ARROW_DISTANCE = INITIAL_ARROW_DISTANCE;
+  FAGraphEditor.LAMBDA = LAMBDA;
 
   return FAGraphEditor;
 });

@@ -1,12 +1,14 @@
 /**
  * Smoke test de integración de fa.html + fa-main.js.
  *
- * Carga el HTML real con jsdom y ejercita el editor, el selector de ejemplos,
- * las tres tablas, las notas, el detalle y los dos diagramas SVG.
+ * Carga el HTML real con jsdom, usa Cytoscape en modo headless y ejercita el
+ * editor gráfico, el selector de ejemplos, las tres tablas, las notas, el
+ * detalle y los dos diagramas SVG.
  */
 const fs = require("fs");
 const path = require("path");
 const { JSDOM } = require("jsdom");
+const cytoscape = require("cytoscape");
 
 let passed = 0;
 let failed = 0;
@@ -45,9 +47,13 @@ function change(element) {
 }
 
 const FAMain = require("../js/fa-main.js");
-const app = FAMain.initApp({ document });
+const app = FAMain.initApp({
+  document,
+  cytoscapeLib: cytoscape,
+  graphContainer: null,
+});
 
-const source = document.getElementById("fa-source");
+const text = document.getElementById("fa-text");
 const select = document.getElementById("fa-example");
 const messages = document.getElementById("fa-messages");
 const results = document.getElementById("fa-results");
@@ -55,7 +61,7 @@ const results = document.getElementById("fa-results");
 // -------------------------------------------------------------------
 section("Estado inicial: ejemplo 1");
 
-check("El ejemplo 1 queda cargado en el editor", source.value.indexOf("I = {A, D}") !== -1);
+check("El ejemplo 1 queda cargado en el editor", text.value.indexOf("I = {A, D}") !== -1);
 check("El selector marca el ejemplo 1", select.value === "1");
 check("Se muestran los resultados", results.hidden === false);
 check(
@@ -200,6 +206,38 @@ check(
 );
 
 // -------------------------------------------------------------------
+section("Editor gráfico: transición vacía = λ");
+
+const lambdaEdgeId = app.editor.addTransition("C", "A", "");
+check(
+  "addTransition con símbolo vacío crea una transición λ",
+  text.value.indexOf("C, λ -> A") !== -1,
+  text.value
+);
+check(
+  "La arista muestra el rótulo λ",
+  app.editor.cy.getElementById(lambdaEdgeId).data("symbol") === "λ",
+  app.editor.cy.getElementById(lambdaEdgeId).data("symbol")
+);
+
+app.editor.setTransitionSymbols(lambdaEdgeId, "");
+check(
+  "Cambiar los símbolos a vacío también deja λ",
+  app.editor.cy.getElementById(lambdaEdgeId).data("symbol") === "λ"
+);
+
+const lambdaResult = app.solve();
+check(
+  "Resolver acepta la transición λ agregada desde el editor",
+  lambdaResult !== null && lambdaResult.ok
+);
+check(
+  "La λ-clausura del nuevo destino incluye el origen",
+  lambdaResult.closureByState.C.indexOf("A") !== -1,
+  JSON.stringify(lambdaResult && lambdaResult.closureByState.C)
+);
+
+// -------------------------------------------------------------------
 section("Selector de ejemplos");
 
 select.value = "3";
@@ -207,7 +245,8 @@ change(select);
 check("Al elegir el ejemplo 3 se resuelve", results.hidden === false);
 check(
   "El editor contiene el ejemplo 3",
-  source.value.indexOf("B, 2 -> B") !== -1
+  text.value.indexOf("B, 2 -> B") !== -1,
+  text.value
 );
 check(
   "Tabla 3 del ejemplo 3 tiene 3 filas",
@@ -262,7 +301,6 @@ section("Errores en el panel, con número de línea");
 app.setSource(
   ["A, 0 -> B", "A, ab -> C", "I = {A}", "F = {B}"].join("\n")
 );
-click(document.getElementById("fa-solve"));
 
 check("Un símbolo inválido no deja resultados viejos", results.hidden === true);
 check(
@@ -282,7 +320,6 @@ check(
 );
 
 app.setSource(["A, 0 -> B", "Algo", "I = {A}", "F = {B}"].join("\n"));
-click(document.getElementById("fa-solve"));
 check(
   "Una línea sin flecha también se informa con su línea",
   messages.textContent.indexOf("Línea 2:") !== -1,

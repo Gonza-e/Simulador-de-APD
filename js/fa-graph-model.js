@@ -9,7 +9,8 @@
  *
  * A diferencia del editor del APD, acá las transiciones paralelas entre
  * los mismos dos estados se agrupan en UNA sola arista con los símbolos
- * separados por coma ("0,1"), tal como pide la presentación del AEFD.
+ * separados por coma ("0,1"). Las transiciones λ se conservan y se
+ * dibujan con la etiqueta λ, tal como pide la presentación del AEF-λ.
  *
  * Los nodos "anchor" (triángulo de estado inicial) y el handle de curvas
  * son detalles de presentación del editor: elementsToModel los ignora.
@@ -53,14 +54,25 @@
   }
 
   function modelSymbols(model) {
-    const symbols = (model.Sigma || []).slice();
+    const symbols = (model.Sigma || []).filter(function (symbol) {
+      return symbol !== FA.LAMBDA;
+    });
+    let hasLambda = false;
+
     model.delta.forEach(function (destinations, transitionKey) {
       const separator = transitionKey.indexOf("\u0000");
       const symbol = transitionKey.slice(separator + 1);
-      if (symbol !== FA.LAMBDA && symbols.indexOf(symbol) === -1) {
+      if (symbol === FA.LAMBDA) {
+        hasLambda = true;
+      } else if (symbols.indexOf(symbol) === -1) {
         symbols.push(symbol);
       }
     });
+
+    // λ va al final para que los símbolos "normales" conserven su orden.
+    if (hasLambda) {
+      symbols.push(FA.LAMBDA);
+    }
     return symbols;
   }
 
@@ -110,6 +122,7 @@
           target: group.target,
           symbols: group.symbols.slice(),
           symbol: label,
+          isLambda: group.symbols.indexOf(FA.LAMBDA) !== -1,
           isAnchor: false,
         },
       };
