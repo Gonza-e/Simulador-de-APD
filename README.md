@@ -1,6 +1,6 @@
 # Simuladores de Sintaxis y Semántica de Lenguajes
 
-Este repositorio reúne seis herramientas web para la materia Sintaxis y
+Este repositorio reúne siete herramientas web para la materia Sintaxis y
 Semántica de Lenguajes:
 
 - **Simulador de Autómatas Push-Down (APD)** — notación `scan` / `write` /
@@ -16,6 +16,8 @@ Semántica de Lenguajes:
   de un APD propio, aplicando las seis reglas de la Tabla 2.
 - **Autómatas finitos** — conversión de un AEF-λ a un AEF no determinístico
   por el método de 3 tablas, con λ-clausura y diagramas.
+- **AEFND → AEFD** — construcción por conjuntos accesibles con editor
+  gráfico del AEFND, árbol de conjuntos, tabla y diagrama del determinístico.
 
 ## Uso (GitHub Pages / cualquier hosting estático)
 
@@ -25,13 +27,14 @@ Pages (la raíz del sitio muestra ese mismo menú).
 
 ## Pantallas
 
-- `index.html` — menú inicial con las seis tarjetas de acceso.
+- `index.html` — menú inicial con las siete tarjetas de acceso.
 - `apd.html` — simulador de APD.
 - `cyk.html` — simulador CYK.
 - `glc.html` — transformaciones de GLC.
 - `gr.html` — gramáticas regulares (lineal por derecha ↔ por izquierda).
 - `apd-glc.html` — construcción de una GLC a partir de un APD propio.
 - `fa.html` — conversión de AEF-λ a AEFND.
+- `aefd.html` — AEFND → AEFD por conjuntos accesibles, con editor gráfico.
 
 ## Simulador de APD
 
@@ -272,6 +275,61 @@ alfanuméricos y cada símbolo es un solo carácter alfanumérico.
 
 La página incluye el diagrama del AEF-λ original (aristas λ distinguidas) y el
 del AEFND resultante, con los cuatro ejemplos de la cátedra precargados.
+
+## AEFND → AEFD
+
+La pantalla `aefd.html` construye el autómata finito determinístico de un
+AEFND **sin transiciones λ** por el método de conjuntos accesibles, con un
+editor gráfico para armar la entrada y una resolución paso a paso.
+
+### Entrada
+
+El AEFND se edita visualmente:
+
+- **+ Estado**: agrega un estado con id automático (A, B, C…) editable.
+- **+ Transición**: modo conectar al estilo JFLAP; click en un estado y luego
+  en otro (o dos veces en el mismo, para un bucle). Los símbolos se piden
+  separados por coma (`0,1`) y las transiciones paralelas quedan agrupadas en
+  una sola arista con ese rótulo.
+- **Inicial ⇄ / Final ⇄**: alternan esas condiciones; se permiten varios
+  estados iniciales y finales.
+- **Eliminar**, **Restablecer curva** y **Limpiar** operan sobre la selección.
+
+Los cuatro ejemplos del apunte se cargan desde el selector. La opción
+**Ver / importar como texto** usa el formato de `fa-parser` (`A, a -> B`,
+`I = {A}`, `F = {B}`) para copiar, pegar o importar el autómata.
+
+### Método
+
+Con `M = (Q, S, P, I, F)` y sin transiciones λ:
+
+- `X[λ] = I`.
+- `X[σs] = { q' / q –s→ q' para algún q ∈ X[σ] }`.
+- Los estados del AEFD son los conjuntos accesibles; el conjunto vacío, si
+  aparece, es el estado trampa `∅`.
+- El estado inicial es `I`; un conjunto es final si contiene algún final de
+  `M`; las transiciones son `X –s→ X'`.
+
+Cada conjunto se expande en orden de descubrimiento y, para cada símbolo en
+orden alfabético, se calcula el sucesor. Si el sucesor ya apareció, se dibuja
+igual como hoja tachada con la leyenda **"ya analizado"** y no se expande.
+La construcción se corta con un aviso si supera los 128 conjuntos.
+
+### Presentación y paso a paso
+
+1. **Árbol de conjuntos accesibles** de izquierda a derecha, con nodos
+   `{A,B}` (el vacío `{}`) y aristas rotuladas con el símbolo.
+2. **Tabla del AEFD**, con los estados rotulados como en el apunte (unitario →
+   nombre, vacío → `∅`, resto → `{A,B}`) y la columna `F`.
+3. **Diagrama** de solo lectura, con el estado inicial con flecha y los finales
+   con doble círculo.
+4. **Notas** dinámicas: justificación de cada estado final y aviso del estado
+   trampa.
+
+**Convertir** muestra todo el resultado. **Paso a paso** revela el árbol y la
+tabla de a un par `(conjunto, símbolo)` por vez, con **Paso anterior**,
+**Paso siguiente** y **Mostrar todo**.
+
 ## Gramáticas regulares
 
 La pantalla `gr.html` convierte una gramática lineal por derecha en una
@@ -388,6 +446,7 @@ apunte.
 - `css/gr.css` — estilos de gramáticas regulares
 - `css/apdglc.css` — estilos de APD → GLC
 - `css/fa.css` — estilos de la conversión AEF-λ → AEFND
+- `css/aefd.css` — estilos de AEFND → AEFD
 - `js/parser.js` — traduce la notación del APD (`q] scan (a,2) (b,3)`) al modelo de datos
 - `js/simulator.js` — motor de simulación no determinística (BFS de configuraciones)
 - `js/graph-model.js` — conversión pura modelo <-> elementos de Cytoscape
@@ -419,6 +478,11 @@ apunte.
 - `js/fa-lambda.js` — λ-clausura, Tablas 1/2/3, F' y AEFND resultante
 - `js/fa-render.js` — tablas, notas, detalle celda a celda y diagramas
 - `js/fa-main.js` — integra la pantalla AEF-λ → AEFND
+- `js/fa-subset.js` — construcción por conjuntos accesibles (AEFND → AEFD), árbol, pasos y tabla
+- `js/fa-graph-model.js` — conversión pura modelo de AEF <-> elementos de Cytoscape (símbolos agrupados)
+- `js/fa-graph-editor.js` — editor gráfico del AEFND (Cytoscape + edgehandles)
+- `js/aefd-render.js` — árbol de conjuntos, tabla, diagrama y notas del AEFD
+- `js/aefd-main.js` — integra la pantalla AEFND → AEFD
 - `js/svg-automaton.js` — dibujo SVG compartido de autómatas finitos
 
 ## Tests (opcional, para desarrollo)
