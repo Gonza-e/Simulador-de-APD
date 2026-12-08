@@ -386,6 +386,7 @@
     parse: parse,
     format: format,
     formatSet: formatSet,
+    sortSymbols: sortSymbols,
     isState: isState,
     isLambdaText: isLambdaText,
     LAMBDA: LAMBDA,

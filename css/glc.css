@@ -484,6 +484,11 @@
 /* ---------------------------------------------------------------------
    Autómata M(G) (SVG) y caminos simples
    --------------------------------------------------------------------- */
+.glc-automaton-viewport {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
 .glc-automaton-svg {
   display: block;
   width: 100%;
