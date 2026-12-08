@@ -1,0 +1,603 @@
+/* =========================================================================
+   Formas canónicas — estilos específicos.
+   Reutiliza variables, paneles, botones y select de css/style.css.
+   ========================================================================= */
+
+.fc-main {
+  max-width: 1180px;
+}
+
+.fc-intro {
+  margin: 0 0 16px;
+  max-width: 92ch;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.fc-intro strong {
+  color: var(--text-primary);
+}
+
+.fc-intro code,
+.fc-help code,
+.fc-step-note code,
+.fc-detail-line code,
+.fc-final-text code {
+  font-family: var(--font-mono);
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 3px;
+  padding: 0 4px;
+}
+
+/* ---------------------------------------------------------------------
+   Editor y ayuda
+   --------------------------------------------------------------------- */
+.fc-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(250px, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.fc-editor textarea {
+  min-height: 210px;
+  resize: vertical;
+  line-height: 1.65;
+  tab-size: 2;
+}
+
+.fc-help {
+  background: var(--bg-panel-alt);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  padding: 13px 15px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.fc-help p {
+  margin: 0 0 9px;
+  line-height: 1.55;
+}
+
+.fc-help p:last-child {
+  margin-bottom: 0;
+}
+
+.fc-help strong {
+  color: var(--text-primary);
+}
+
+/* ---------------------------------------------------------------------
+   Controles
+   --------------------------------------------------------------------- */
+.fc-controls {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-top: 16px;
+}
+
+.fc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.fc-field .pda-select {
+  min-width: 230px;
+}
+
+.fc-complete-wrap {
+  max-width: 360px;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.fc-complete-wrap[hidden] {
+  display: none;
+}
+
+.fc-complete-wrap input {
+  accent-color: var(--accent);
+  margin-top: 2px;
+}
+
+.fc-messages {
+  margin-top: 14px;
+}
+
+.fc-messages:empty {
+  margin-top: 0;
+}
+
+/* ---------------------------------------------------------------------
+   Resultados y pasos
+   --------------------------------------------------------------------- */
+.fc-results {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.fc-results[hidden] {
+  display: none !important;
+}
+
+.fc-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.fc-summary-item {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  background: var(--bg-panel-alt);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.fc-step {
+  position: relative;
+  padding: 18px 20px 20px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.fc-step::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+  opacity: 0.7;
+}
+
+.fc-step-na {
+  border-style: dashed;
+  background: rgba(24, 36, 25, 0.45);
+}
+
+.fc-step-na::before {
+  background: linear-gradient(90deg, var(--text-dim), transparent);
+  opacity: 0.45;
+}
+
+.fc-step-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.fc-step-index {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-dim);
+  border-radius: 6px;
+  padding: 1px 7px;
+}
+
+.fc-step-titles {
+  min-width: 0;
+}
+
+.fc-step-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.fc-step-source {
+  display: inline-block;
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.fc-step-explanation {
+  margin: 12px 0 0;
+  max-width: 92ch;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.fc-step-note {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  color: var(--text-dim);
+}
+
+.fc-link {
+  color: var(--accent);
+}
+
+.fc-no-aplica {
+  margin-top: 12px;
+  padding: 10px 13px;
+  border: 1px solid var(--border-soft);
+  border-left: 3px solid var(--text-dim);
+  border-radius: 6px;
+  background: var(--bg-panel-alt);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.fc-no-aplica strong {
+  color: var(--text-primary);
+}
+
+/* ---------------------------------------------------------------------
+   Detalles de los pasos
+   --------------------------------------------------------------------- */
+.fc-detail {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fc-detail-card {
+  padding: 12px 14px;
+  border: 1px solid var(--border-soft);
+  border-radius: 9px;
+  background: var(--bg-panel-alt);
+}
+
+.fc-detail-title {
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.fc-detail-subtitle {
+  margin: 12px 0 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.fc-detail-card > .fc-detail-subtitle:first-of-type {
+  margin-top: 0;
+}
+
+.fc-detail-line {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.fc-detail-danger {
+  color: var(--danger);
+}
+
+.fc-detail-list {
+  margin: 6px 0 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.fc-detail-code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.fc-round {
+  margin-top: 8px;
+  padding-left: 11px;
+  border-left: 2px solid var(--border);
+}
+
+.fc-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+/* ---------------------------------------------------------------------
+   Gramáticas de cada paso
+   --------------------------------------------------------------------- */
+.fc-grammar-title {
+  margin: 16px 0 8px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--border-soft);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.fc-prod-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fc-prod {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: var(--bg-canvas);
+}
+
+.fc-prod-code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.fc-prod-added {
+  border-color: rgba(134, 239, 172, 0.35);
+  background: var(--success-soft);
+}
+
+.fc-prod-added .fc-prod-code {
+  color: var(--success);
+}
+
+.fc-prod-removed {
+  border-color: rgba(248, 113, 113, 0.28);
+  background: var(--danger-soft);
+}
+
+.fc-prod-removed .fc-prod-code {
+  color: var(--danger);
+  text-decoration: line-through;
+}
+
+.fc-prod-tag {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+  border: 1px solid var(--border-soft);
+  border-radius: 3px;
+  padding: 0 4px;
+}
+
+.fc-prod-added .fc-prod-tag {
+  color: var(--success);
+  border-color: rgba(134, 239, 172, 0.35);
+}
+
+.fc-prod-removed .fc-prod-tag {
+  color: var(--danger);
+  border-color: rgba(248, 113, 113, 0.28);
+}
+
+.fc-code {
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---------------------------------------------------------------------
+   Avisos, checkpoint y resultado
+   --------------------------------------------------------------------- */
+.fc-banner {
+  margin: 12px 0 0;
+  padding: 10px 13px;
+  border: 1px solid transparent;
+  border-left-width: 3px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.fc-banner-danger {
+  background: var(--danger-soft);
+  border-color: rgba(248, 113, 113, 0.4);
+  border-left-color: var(--danger);
+  color: var(--danger);
+}
+
+.fc-banner-warning {
+  background: var(--warning-soft);
+  border-color: rgba(251, 191, 36, 0.35);
+  border-left-color: var(--warning);
+  color: var(--warning);
+}
+
+.fc-checkpoint {
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  border-left-width: 4px;
+  border-radius: 10px;
+  background: var(--bg-panel-alt);
+}
+
+.fc-checkpoint-ok {
+  border-left-color: var(--success);
+  background: var(--success-soft);
+}
+
+.fc-checkpoint-fail {
+  border-left-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.fc-checkpoint-title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.fc-checkpoint-text {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.fc-final {
+  padding: 20px;
+  border: 1px solid var(--accent-dim);
+  border-radius: 12px;
+  background:
+    linear-gradient(180deg, rgba(201, 247, 111, 0.06), transparent 55%),
+    var(--bg-panel);
+  box-shadow: var(--glow);
+}
+
+.fc-final-title {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.fc-final-text {
+  margin: 0;
+  padding: 14px 16px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+
+.fc-verdict {
+  margin-top: 14px;
+  padding: 11px 14px;
+  border: 1px solid transparent;
+  border-left-width: 3px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.fc-verdict-ok {
+  background: var(--success-soft);
+  border-color: rgba(134, 239, 172, 0.35);
+  border-left-color: var(--success);
+  color: var(--success);
+}
+
+.fc-verdict-fail {
+  background: var(--danger-soft);
+  border-color: rgba(248, 113, 113, 0.35);
+  border-left-color: var(--danger);
+  color: var(--danger);
+}
+
+.fc-failing {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.fc-final-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.fc-copy-helper {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+/* ---------------------------------------------------------------------
+   Responsive
+   --------------------------------------------------------------------- */
+@media (max-width: 860px) {
+  .fc-editor {
+    grid-template-columns: 1fr;
+  }
+
+  .fc-field .pda-select {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .fc-field {
+    flex: 1 1 220px;
+  }
+}
+
+@media (max-width: 600px) {
+  .fc-step {
+    padding: 15px 14px 16px;
+  }
+
+  .fc-step-title {
+    font-size: 15.5px;
+  }
+
+  .fc-prod-code {
+    font-size: 12px;
+  }
+}

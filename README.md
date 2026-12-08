@@ -1,6 +1,6 @@
 # Simuladores de Sintaxis y Semántica de Lenguajes
 
-Este repositorio reúne siete herramientas web para la materia Sintaxis y
+Este repositorio reúne ocho herramientas web para la materia Sintaxis y
 Semántica de Lenguajes:
 
 - **Simulador de Autómatas Push-Down (APD)** — notación `scan` / `write` /
@@ -9,6 +9,9 @@ Semántica de Lenguajes:
   Forma Normal de Chomsky (FNC), con tabla triangular y traza por celda.
 - **Transformaciones de GLC** — eliminación de producciones inútiles, λ y
   no generativas, con la traza de cada iteración.
+- **Formas canónicas** — transformación paso a paso de una GLC a forma normal
+  de Chomsky o a forma estándar de Greibach, con validadores y punto de control
+  de bien conformada.
 - **Gramáticas regulares** — conversión entre gramática lineal por derecha y
   lineal por izquierda, con la tabla de construcción del apunte, derivación
   espejada y comprobación de equivalencia.
@@ -27,10 +30,11 @@ Pages (la raíz del sitio muestra ese mismo menú).
 
 ## Pantallas
 
-- `index.html` — menú inicial con las siete tarjetas de acceso.
+- `index.html` — menú inicial con las ocho tarjetas de acceso.
 - `apd.html` — simulador de APD.
 - `cyk.html` — simulador CYK.
 - `glc.html` — transformaciones de GLC.
+- `fc.html` — formas canónicas (Chomsky y Greibach) paso a paso.
 - `gr.html` — gramáticas regulares (lineal por derecha ↔ por izquierda).
 - `apd-glc.html` — construcción de una GLC a partir de un APD propio.
 - `fa.html` — conversión de AEF-λ a AEFND.
@@ -236,6 +240,61 @@ inútiles**. El paso se hace con la representación estructurada (no se
 re-parsea el texto entre pasos); el editor del paso destino se actualiza
 para poder inspeccionar la gramática.
 
+## Formas canónicas
+
+La pantalla `fc.html` transforma una GLC en **forma normal de Chomsky**
+(camino A) o en **forma estándar de Greibach** (camino B), mostrando cada
+paso con la gramática resultante. Los pasos que no corresponden se muestran
+como **“No se aplica”** con su motivo.
+
+### Entrada y caminos
+
+La entrada usa el mismo formato que `glc.html`: una producción por línea,
+`→` o `->`, alternativas con `|`, `λ`/`lambda`/`ε` y `Σ` como símbolo
+distinguido. Hay un selector de los ejemplos dorados del apunte y un
+selector de camino.
+
+- **Camino A — Chomsky:** λ, expansión de Σ, no generativas, inútiles,
+  producciones largas y terminales en producciones mixtas.
+- **Camino B — Greibach:** λ, expansión de Σ, no generativas, inútiles,
+  recursión por izquierda y sustitución de handles no terminales.
+
+En el camino B, el paso de no generativas solo se aplica si hay un ciclo
+`X ⇒+ X` o si se marca **“Llevar a bien conformada completa”**. Si no, las
+producciones `A → B` se conservan y la sustitución de handles las absorbe,
+como en el Ej. 14 del apunte.
+
+### Algoritmos
+
+- **Expansión de Σ:** cada `Σ → α` con `α ∉ N` y `α ≠ λ` se reemplaza por
+  `Σ → S0`, `S0 → α`, con un único `S0` nuevo para todas.
+- **Producciones largas:** `A → X1…Xk` con `k > 2` se parte en producciones
+  binarias con los símbolos nuevos `[X2…Xk]`, `[X3…Xk]`, …
+- **Terminales mixtos:** en las producciones de longitud 2, cada terminal
+  `x` se reemplaza por `[x]` y se agrega `[x] → x` una sola vez.
+- **Recursión por izquierda:** se calcula el grafo de handles, `SNRI` y
+  `M = N − SNRI`. Cada `X ∈ SNRI` se procesa en orden inverso de aparición:
+  el Paso 1 sustituye handles de `M` y el Paso 2 reemplaza
+  `X → βi | Xαj` por `X → βi | βi Z`, `Z → αj | αj Z`.
+- **Sustitución de handles:** para cada no terminal, en orden de aparición,
+  cada ronda reemplaza `X → Yα` por `X → βα` para cada `Y → β` actual y
+  después elimina las producciones inútiles.
+
+### Presentación y validación
+
+Cada paso muestra número, título, sección del apunte, explicación y la
+gramática resultante: las producciones nuevas van resaltadas, las eliminadas
+tachadas y las demás sin cambios. La recursión por izquierda se detalla por
+cada `X` con `M`, Paso 1 y Paso 2 (`β`, `α`, `Z`); la sustitución se detalla
+por ronda. Después del paso 4 aparece el punto de control **Gramática bien
+conformada** y al final el resultado con el veredicto del validador de FNC o
+FNG y un botón para copiar.
+
+Los símbolos compuestos que exige el apunte (`[BA]`, `[b]`, `[(]`) se
+generan y muestran como un solo símbolo; el parser de `glc.html` solo acepta
+mayúsculas entre corchetes, por lo que esos resultados no están pensados
+para volver a cargarse en esa pantalla.
+
 ## Autómatas finitos
 
 La pantalla `fa.html` convierte un AEF-λ en un AEF no determinístico con el
@@ -437,12 +496,14 @@ apunte.
 - `apd.html` — página del simulador de APD
 - `cyk.html` — página del simulador CYK
 - `glc.html` — página de transformaciones de GLC
+- `fc.html` — página de formas canónicas
 - `gr.html` — página de gramáticas regulares
 - `apd-glc.html` — página de APD → GLC
 - `css/style.css` — estilos generales y del APD
 - `css/menu.css` — estilos del menú inicial
 - `css/cyk.css` — estilos del simulador CYK
 - `css/glc.css` — estilos de las transformaciones de GLC
+- `css/fc.css` — estilos de las formas canónicas
 - `css/gr.css` — estilos de gramáticas regulares
 - `css/apdglc.css` — estilos de APD → GLC
 - `css/fa.css` — estilos de la conversión AEF-λ → AEFND
@@ -467,6 +528,13 @@ apunte.
 - `js/cfg-nongen.js` — autómata `M(G)`, caminos simples y reglas 1/2
 - `js/cfg-render.js` — tablas, conjuntos y gramáticas resultantes de GLC
 - `js/cfg-main.js` — integra la pantalla de transformaciones de GLC
+- `js/fc-bien.js` — pasos 1 a 4 (λ, expansión de Σ, no generativas, inútiles) con adaptadores sobre `cfg-*`
+- `js/fc-normal.js` — pasos 5 y 6 del camino A (producciones largas y terminales mixtos)
+- `js/fc-standard.js` — recursión por izquierda y sustitución de handles del camino B
+- `js/fc-validate.js` — validadores de bien conformada, FNC y FNG
+- `js/fc-pipeline.js` — orquesta los caminos y arma los pasos con sus trazas
+- `js/fc-render.js` — bloques de paso, detalles, checkpoint y resultado final
+- `js/fc-main.js` — integra la pantalla de formas canónicas
 - `js/gr-linear.js` — clasificación, conversión derecha ↔ izquierda, derivaciones y equivalencia
 - `js/gr-render.js` — tablas de construcción/conversión, derivaciones y resultado de equivalencia
 - `js/gr-main.js` — integra la pantalla de gramáticas regulares
