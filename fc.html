@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Formas canónicas · Chomsky y Greibach paso a paso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap"
+  rel="stylesheet"
+/>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/fc.css" />
+</head>
+<body>
+  <header class="pda-header">
+    <div class="pda-header-title">
+      <span class="pda-brand-mark">FC]</span>
+      <div>
+        <h1>Formas canónicas</h1>
+        <p class="pda-subtitle">bien conformada · Chomsky · Greibach — paso a paso, según el apunte</p>
+      </div>
+    </div>
+    <div class="pda-header-actions">
+      <a class="pda-back-link" href="index.html">← Volver al menú</a>
+    </div>
+  </header>
+
+  <main class="pda-main fc-main">
+    <section class="pda-panel">
+      <h2 class="pda-section-title">
+        <span class="pda-tag">1]</span> gramática y camino
+      </h2>
+
+      <p class="fc-intro">
+        La pantalla transforma una GLC en <strong>forma normal de Chomsky</strong>
+        (camino A) o en <strong>forma estándar de Greibach</strong> (camino B),
+        mostrando cada paso del apunte. Los pasos que no corresponden se marcan
+        como <strong>“No se aplica”</strong> con su motivo.
+      </p>
+
+      <div class="fc-editor">
+        <textarea
+          id="fc-grammar"
+          class="pda-textarea pda-code"
+          spellcheck="false"
+          aria-label="Gramática libre de contexto de entrada"
+        ></textarea>
+
+        <aside class="fc-help">
+          <p>
+            <strong>Entrada:</strong> una producción por línea. Acepta
+            <code>→</code> o <code>-&gt;</code>, alternativas con
+            <code>|</code> y <code>λ</code>, <code>lambda</code> o
+            <code>ε</code> para la cadena vacía.
+          </p>
+          <p>
+            <strong>Convención:</strong> mayúscula = no terminal; el resto =
+            terminal. <code>Σ</code> (o <code>Sigma</code>) es el símbolo
+            distinguido y no puede aparecer en un lado derecho.
+          </p>
+          <p>
+            <strong>Camino A:</strong> λ → expansión de Σ → no generativas →
+            inútiles → producciones largas → terminales mixtos.
+            <strong>Camino B:</strong> los mismos pasos 1 a 4, después recursión
+            por izquierda y sustitución de handles.
+          </p>
+          <p>
+            Los símbolos nuevos del apunte se escriben entre corchetes
+            (<code>[BA]</code>, <code>[b]</code>) y cuentan como un solo
+            símbolo en el resultado.
+          </p>
+        </aside>
+      </div>
+
+      <div class="fc-controls">
+        <label class="fc-field" for="fc-path">
+          Camino
+          <select id="fc-path" class="pda-select">
+            <option value="normal" selected>Forma normal de Chomsky</option>
+            <option value="standard">Forma estándar de Greibach</option>
+          </select>
+        </label>
+
+        <label class="fc-field fc-complete-wrap" id="fc-complete-wrap" for="fc-complete" hidden>
+          <input type="checkbox" id="fc-complete" />
+          Llevar a bien conformada completa (eliminar todas las no generativas)
+        </label>
+
+        <label class="fc-field" for="fc-example">
+          Ejemplo
+          <select id="fc-example" class="pda-select">
+            <option value="ej10" selected>Ej. 10 — FNC, ya bien conformada</option>
+            <option value="fnc-lambda">FNC con λ y ciclo — S → (S) | SS | λ</option>
+            <option value="ej11">Ej. 11 — FNG por sustitución</option>
+            <option value="ej12">Ej. 12 — recursión izquierda directa</option>
+            <option value="ej13">Ej. 13 — recursión izquierda indirecta</option>
+            <option value="ej14">Ej. 14 — recursión con no generativas</option>
+            <option value="solo-lambda">Caso borde — solo Σ → λ</option>
+          </select>
+        </label>
+
+        <button id="fc-load" class="pda-btn pda-btn-secondary" type="button">
+          Cargar ejemplo
+        </button>
+        <button id="fc-solve" class="pda-btn pda-btn-primary" type="button">
+          Resolver paso a paso
+        </button>
+      </div>
+
+      <div id="fc-messages" class="pda-messages fc-messages" aria-live="polite"></div>
+    </section>
+
+    <section id="fc-results" class="fc-results" aria-label="Resolución paso a paso" hidden></section>
+  </main>
+
+  <footer class="pda-footer">
+    <p>
+      Camino A: bien conformada → producciones binarias → terminales en
+      producciones mixtas. Camino B: bien conformada → sin recursión por
+      izquierda → handles terminales.
+    </p>
+  </footer>
+
+  <!-- Módulos propios, en orden de dependencia -->
+  <script src="js/cfg-grammar.js"></script>
+  <script src="js/cfg-useless.js"></script>
+  <script src="js/cfg-lambda.js"></script>
+  <script src="js/cfg-nongen.js"></script>
+  <script src="js/fc-bien.js"></script>
+  <script src="js/fc-normal.js"></script>
+  <script src="js/fc-standard.js"></script>
+  <script src="js/fc-validate.js"></script>
+  <script src="js/fc-pipeline.js"></script>
+  <script src="js/fc-render.js"></script>
+  <script src="js/fc-main.js"></script>
+</body>
+</html>

@@ -6,6 +6,7 @@ Web estática en HTML/CSS/JS plano, sin build. Se despliega en GitHub Pages.
 - apd.html + js/{parser,simulator,graph-model,graph-editor,curve-geometry,test-runner,tree-layout,tree-render,examples,main}.js : simulador de APD
 - cyk.html + js/cyk*.js : algoritmo CYK (se crea con `prompts/02-cyk.md`)
 - glc.html + js/cfg-*.js : transformaciones de GLC: inútiles, λ, no generativas (se crea con `prompts/03` y `prompts/04`)
+- fc.html + js/fc-*.js : formas canónicas (bien conformada, Chomsky, Greibach) paso a paso; reusa `cfg-*`
 - gr.html + js/gr-*.js : gramáticas regulares, conversión lineal derecha ↔ izquierda
 - apd-glc.html + js/apdglc*.js : construcción de GLC a partir de un APD propio (Tabla 2 de SSL3)
 - fa.html + js/fa-*.js : conversión AEF-λ → AEFND (3 tablas; diagramas con js/svg-automaton.js)
