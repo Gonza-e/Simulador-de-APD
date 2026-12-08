@@ -384,6 +384,11 @@
   margin: 0 auto;
 }
 
+.fa-automaton-viewport {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
 .fa-automaton-svg {
   display: block;
   width: 100%;
