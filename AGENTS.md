@@ -11,6 +11,7 @@ Web estática en HTML/CSS/JS plano, sin build. Se despliega en GitHub Pages.
 - apd-glc.html + js/apdglc*.js : construcción de GLC a partir de un APD propio (Tabla 2 de SSL3)
 - fa.html + js/fa-*.js : conversión AEF-λ → AEFND (3 tablas; diagramas con js/svg-automaton.js)
 - aefd.html + js/fa-subset.js, js/fa-graph-*.js : AEFND → AEFD con editor gráfico
+- red.html + js/fsm-*.js : reducción de máquinas de estados finitos (aceptor, Moore, Mealy) con editor gráfico
 - docs/ : algoritmo + ejemplos dorados del apunte SSL3, un archivo por módulo (leer SOLO el del módulo en curso)
 - prompts/ : prompts por etapa (no leer salvo que se pida)
 - test/*.js : un archivo de tests por módulo

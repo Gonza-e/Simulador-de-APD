@@ -1,6 +1,6 @@
 # Simuladores de Sintaxis y Semántica de Lenguajes
 
-Este repositorio reúne ocho herramientas web para la materia Sintaxis y
+Este repositorio reúne nueve herramientas web para la materia Sintaxis y
 Semántica de Lenguajes:
 
 - **Simulador de Autómatas Push-Down (APD)** — notación `scan` / `write` /
@@ -21,6 +21,9 @@ Semántica de Lenguajes:
   por el método de 3 tablas, con λ-clausura y diagramas.
 - **AEFND → AEFD** — construcción por conjuntos accesibles con editor
   gráfico del AEFND, árbol de conjuntos, tabla y diagrama del determinístico.
+- **Reducción de máquinas** — minimización de aceptores, Moore y Mealy por
+  particionado, con particiones, códigos, tabla de reemplazo y máquina
+  reducida.
 
 ## Uso (GitHub Pages / cualquier hosting estático)
 
@@ -30,7 +33,7 @@ Pages (la raíz del sitio muestra ese mismo menú).
 
 ## Pantallas
 
-- `index.html` — menú inicial con las ocho tarjetas de acceso.
+- `index.html` — menú inicial con las nueve tarjetas de acceso.
 - `apd.html` — simulador de APD.
 - `cyk.html` — simulador CYK.
 - `glc.html` — transformaciones de GLC.
@@ -39,6 +42,8 @@ Pages (la raíz del sitio muestra ese mismo menú).
 - `apd-glc.html` — construcción de una GLC a partir de un APD propio.
 - `fa.html` — conversión de AEF-λ a AEFND.
 - `aefd.html` — AEFND → AEFD por conjuntos accesibles, con editor gráfico.
+- `red.html` — reducción de máquinas (aceptor, Moore y Mealy) con editor
+  gráfico y paso a paso.
 
 ## Simulador de APD
 
@@ -389,6 +394,66 @@ La construcción se corta con un aviso si supera los 128 conjuntos.
 tabla de a un par `(conjunto, símbolo)` por vez, con **Paso anterior**,
 **Paso siguiente** y **Mostrar todo**.
 
+## Reducción de máquinas de estados finitos
+
+La pantalla `red.html` reduce aceptores determinísticos, máquinas de Moore y
+máquinas de Mealy con el mismo algoritmo de particionado del apunte (5.4) y
+construye la máquina mínima (5.5). La entrada se arma en un editor gráfico
+propio, separado del editor del APD y del AEFND.
+
+### Entrada
+
+Tres botones eligen el tipo de máquina:
+
+- **Aceptor**: estados finales con doble círculo; en la tabla, columna `F`.
+- **Estados (Moore)**: cada estado se pide con nombre y salida; el nodo se
+  rotula `q/salida` y la tabla agrega la columna `Salida`.
+- **Transición (Mealy)**: cada transición se pide con entrada y salida; se
+  dibuja una arista por transición con rótulo `entrada/salida`.
+
+El editor usa el mismo mecanismo que los demás: **+ Estado**, **+ Transición**
+en modo conectar estilo JFLAP (dos clicks en el mismo estado para un bucle),
+**Inicial ⇄**, **Final ⇄** (sólo aceptores), **Eliminar**, **Restablecer
+curva** y **Limpiar**. Las transiciones se pueden doblar arrastrando y editar
+con doble click. En Moore y Mealy se bloquea con un mensaje inline una segunda
+transición para el mismo `(estado, entrada)`. Al cambiar de tipo se pide
+confirmación en línea y se descarta la máquina actual.
+
+### Método
+
+- `P1` agrupa por salida: para Mealy, la tira de salidas en orden de símbolos;
+  para Moore, la salida del estado; para un aceptor, final / no final.
+- El **código** de un estado en `Pk` son los números de bloque de sus
+  sucesores, en orden de símbolos.
+- `P(k+1)` mantiene juntos a los estados del mismo bloque de `Pk` que además
+  tienen el mismo código. Se corta cuando la cantidad de bloques no cambia y
+  se muestra `P(k+1) = Pk`.
+- Cada bloque final es un estado. Un bloque unitario conserva el nombre; uno
+  múltiple recibe una letra libre `X, Y, Z, W, V, U, T…`.
+- Un aceptor incompleto se completa antes con el estado trampa `∅`.
+- Los aceptores no determinísticos se rechazan con la sugerencia de usar
+  AEFND → AEFD. Moore y Mealy incompletas se rechazan listando los pares
+  `(estado, símbolo)` faltantes.
+
+### Presentación y paso a paso
+
+1. **Paso 0** con el estado trampa y las transiciones agregadas (o
+   "No se aplica").
+2. **Tabla original** de la máquina.
+3. **Particiones** `P1…Pf` con bloques numerados, el código debajo de cada
+   estado, la leyenda de salidas de `P1` y la línea `P(k+1) = Pk`.
+4. **Nueva tabla** con los estados reemplazados, la nota `agrupo {C,D} = X` y
+   las filas repetidas tachadas ("son iguales, borro uno").
+5. **Estados inaccesibles** calculados sobre los bloques finales
+   ("No se aplica" o la lista descartada).
+6. **Máquina reducida** con su tabla y un diagrama de sólo lectura, más el
+   aviso "La máquina ya está reducida" cuando corresponde.
+
+**Reducir** muestra todo. **Paso a paso** revela los bloques de a uno con
+**Anterior**, **Siguiente** y **Mostrar todo**. La pantalla incluye los siete
+ejemplos del apunte: Mealy 6 → 5 y 9 → 5, Moore 3 → 2 y ya reducida, aceptor
+8 → 5, aceptor incompleto y aceptor no determinístico.
+
 ## Gramáticas regulares
 
 La pantalla `gr.html` convierte una gramática lineal por derecha en una
@@ -499,6 +564,7 @@ apunte.
 - `fc.html` — página de formas canónicas
 - `gr.html` — página de gramáticas regulares
 - `apd-glc.html` — página de APD → GLC
+- `red.html` — página de reducción de máquinas (aceptor, Moore y Mealy)
 - `css/style.css` — estilos generales y del APD
 - `css/menu.css` — estilos del menú inicial
 - `css/cyk.css` — estilos del simulador CYK
@@ -508,6 +574,7 @@ apunte.
 - `css/apdglc.css` — estilos de APD → GLC
 - `css/fa.css` — estilos de la conversión AEF-λ → AEFND
 - `css/aefd.css` — estilos de AEFND → AEFD
+- `css/red.css` — estilos de la reducción de máquinas
 - `js/parser.js` — traduce la notación del APD (`q] scan (a,2) (b,3)`) al modelo de datos
 - `js/simulator.js` — motor de simulación no determinística (BFS de configuraciones)
 - `js/graph-model.js` — conversión pura modelo <-> elementos de Cytoscape
@@ -552,6 +619,12 @@ apunte.
 - `js/aefd-render.js` — árbol de conjuntos, tabla, diagrama y notas del AEFD
 - `js/aefd-main.js` — integra la pantalla AEFND → AEFD
 - `js/svg-automaton.js` — dibujo SVG compartido de autómatas finitos
+- `js/fsm-model.js` — modelo puro de máquina (aceptor, Moore, Mealy), alfabeto, tabla y validaciones
+- `js/fsm-reduce.js` — particionado, códigos, nombres de bloque, reemplazo, inaccesibles y máquina reducida
+- `js/fsm-graph-model.js` — conversión pura modelo de máquina <-> elementos de Cytoscape
+- `js/fsm-graph-editor.js` — editor gráfico de máquinas (Cytoscape + edgehandles)
+- `js/fsm-render.js` — tablas, particiones, reemplazo, inaccesibles y diagrama reducido
+- `js/fsm-main.js` — integra la pantalla de reducción de máquinas
 
 ## Tests (opcional, para desarrollo)
 
