@@ -10,7 +10,7 @@
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
     module.exports = factory(
-      require("./cfg-grammar.js"),
+      require("../gramaticas-libres-contexto/cfg-grammar.js"),
       require("./fc-pipeline.js"),
       require("./fc-render.js")
     );

@@ -27,7 +27,7 @@
     module.exports = factory(
       require("./fsm-model.js"),
       require("./fsm-graph-model.js"),
-      require("./curve-geometry.js")
+      require("../compartido/curve-geometry.js")
     );
   } else {
     root.FSMGraphEditor = factory(

@@ -24,7 +24,7 @@
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
-    module.exports = factory(require("./cfg-grammar.js"));
+    module.exports = factory(require("../gramaticas-libres-contexto/cfg-grammar.js"));
   } else {
     root.GRLinear = factory(root.CFG);
   }

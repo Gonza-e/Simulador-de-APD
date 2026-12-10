@@ -11,7 +11,7 @@
   if (typeof module === "object" && module.exports) {
     module.exports = factory(
       require("./cfg-grammar.js"),
-      require("./svg-automaton.js")
+      require("../compartido/svg-automaton.js")
     );
   } else {
     root.CFGRender = factory(root.CFG, root.SVGAutomaton);

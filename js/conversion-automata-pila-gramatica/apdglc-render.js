@@ -3,7 +3,7 @@
  * -----------------------------------------------------------------------
  * Render de la pantalla "APD → GLC".
  *
- * No conoce el algoritmo: recibe el resultado de js/apdglc.js y dibuja
+ * No conoce el algoritmo: recibe el resultado de js/conversion-automata-pila-gramatica/apdglc.js y dibuja
  * las instrucciones impropias, B/N/L(M), las seis reglas de la Tabla 2 y
  * la gramática G completa.
  *

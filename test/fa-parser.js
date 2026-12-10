@@ -1,8 +1,8 @@
 /**
  * Tests del parser de autómatas finitos (fa-parser.js).
  */
-const FAParser = require("../js/fa-parser.js");
-const FA = require("../js/fa-model.js");
+const FAParser = require("../js/automatas-finitos/fa-parser.js");
+const FA = require("../js/automatas-finitos/fa-model.js");
 
 let passed = 0;
 let failed = 0;

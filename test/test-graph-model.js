@@ -5,9 +5,9 @@
  * instancia REAL (aunque headless, sin ventana) de Cytoscape.
  */
 const cytoscape = require("cytoscape");
-const { parseProgram } = require("../js/parser.js");
-const { simulate } = require("../js/simulator.js");
-const { modelToElements, elementsToModel } = require("../js/graph-model.js");
+const { parseProgram } = require("../js/automatas-pila/parser.js");
+const { simulate } = require("../js/automatas-pila/simulator.js");
+const { modelToElements, elementsToModel } = require("../js/automatas-pila/graph-model.js");
 
 let passed = 0;
 let failed = 0;

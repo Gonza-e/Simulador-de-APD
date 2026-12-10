@@ -1,10 +1,10 @@
 /**
- * Tests de eliminación de producciones λ (js/cfg-lambda.js).
+ * Tests de eliminación de producciones λ (js/gramaticas-libres-contexto/cfg-lambda.js).
  *
  * Dorados del apunte (Ej. 8 y Ej. 9) y del ejemplo Gp con S→S.
  */
-const CFG = require("../js/cfg-grammar.js");
-const CFGLambda = require("../js/cfg-lambda.js");
+const CFG = require("../js/gramaticas-libres-contexto/cfg-grammar.js");
+const CFGLambda = require("../js/gramaticas-libres-contexto/cfg-lambda.js");
 
 let passed = 0;
 let failed = 0;

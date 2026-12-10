@@ -13,7 +13,7 @@
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
     module.exports = factory(
-      require("./cfg-useless.js"),
+      require("../gramaticas-libres-contexto/cfg-useless.js"),
       require("./fc-bien.js")
     );
   } else {

@@ -575,56 +575,56 @@ apunte.
 - `css/fa.css` — estilos de la conversión AEF-λ → AEFND
 - `css/aefd.css` — estilos de AEFND → AEFD
 - `css/red.css` — estilos de la reducción de máquinas
-- `js/parser.js` — traduce la notación del APD (`q] scan (a,2) (b,3)`) al modelo de datos
-- `js/simulator.js` — motor de simulación no determinística (BFS de configuraciones)
-- `js/graph-model.js` — conversión pura modelo <-> elementos de Cytoscape
-- `js/graph-editor.js` — editor gráfico interactivo (Cytoscape + edgehandles)
-- `js/curve-geometry.js` — geometría pura para doblar transiciones arrastrando (estilo JFLAP)
-- `js/test-runner.js` — corre un string o una tanda de strings contra el autómata
-- `js/tree-layout.js` — layout del árbol de configuraciones
-- `js/tree-render.js` — dibuja el árbol (SVG) y la tabla de resultados batch
-- `js/examples.js` — ejemplos precargados del APD (tomados del apunte)
-- `js/main.js` — integra la pantalla del APD
-- `js/cyk.js` — núcleo puro del algoritmo CYK (tabla, traza y aceptación)
-- `js/cyk-grammar.js` — parser y validador de gramáticas en FNC
-- `js/cyk-render.js` — tabla triangular, veredicto y detalle de celdas
-- `js/cyk-main.js` — integra la pantalla CYK
-- `js/cfg-grammar.js` — parser genérico de GLC (producciones, λ y `[X…Y]`)
-- `js/cfg-useless.js` — marcado T y marcado Σ con trazas acumuladas
-- `js/cfg-lambda.js` — cálculo de ANUL y expansión de producciones λ
-- `js/cfg-nongen.js` — autómata `M(G)`, caminos simples y reglas 1/2
-- `js/cfg-render.js` — tablas, conjuntos y gramáticas resultantes de GLC
-- `js/cfg-main.js` — integra la pantalla de transformaciones de GLC
-- `js/fc-bien.js` — pasos 1 a 4 (λ, expansión de Σ, no generativas, inútiles) con adaptadores sobre `cfg-*`
-- `js/fc-normal.js` — pasos 5 y 6 del camino A (producciones largas y terminales mixtos)
-- `js/fc-standard.js` — recursión por izquierda y sustitución de handles del camino B
-- `js/fc-validate.js` — validadores de bien conformada, FNC y FNG
-- `js/fc-pipeline.js` — orquesta los caminos y arma los pasos con sus trazas
-- `js/fc-render.js` — bloques de paso, detalles, checkpoint y resultado final
-- `js/fc-main.js` — integra la pantalla de formas canónicas
-- `js/gr-linear.js` — clasificación, conversión derecha ↔ izquierda, derivaciones y equivalencia
-- `js/gr-render.js` — tablas de construcción/conversión, derivaciones y resultado de equivalencia
-- `js/gr-main.js` — integra la pantalla de gramáticas regulares
-- `js/apdglc.js` — Tabla 2: B, N y producción de las seis reglas a partir del modelo del APD
-- `js/apdglc-render.js` — instrucciones impropias, B/N/L(M), reglas y gramática resultante
-- `js/apdglc-main.js` — integra la pantalla APD → GLC
-- `js/fa-model.js` — modelo compartido de autómata finito (Q, Σ, δ, I, F)
-- `js/fa-parser.js` — parser del formato de texto de AEF / AEF-λ
-- `js/fa-lambda.js` — λ-clausura, Tablas 1/2/3, F' y AEFND resultante
-- `js/fa-render.js` — tablas, notas, detalle celda a celda y diagramas
-- `js/fa-main.js` — integra la pantalla AEF-λ → AEFND
-- `js/fa-subset.js` — construcción por conjuntos accesibles (AEFND → AEFD), árbol, pasos y tabla
-- `js/fa-graph-model.js` — conversión pura modelo de AEF <-> elementos de Cytoscape (símbolos agrupados)
-- `js/fa-graph-editor.js` — editor gráfico del AEFND (Cytoscape + edgehandles)
-- `js/aefd-render.js` — árbol de conjuntos, tabla, diagrama y notas del AEFD
-- `js/aefd-main.js` — integra la pantalla AEFND → AEFD
-- `js/svg-automaton.js` — dibujo SVG compartido de autómatas finitos
-- `js/fsm-model.js` — modelo puro de máquina (aceptor, Moore, Mealy), alfabeto, tabla y validaciones
-- `js/fsm-reduce.js` — particionado, códigos, nombres de bloque, reemplazo, inaccesibles y máquina reducida
-- `js/fsm-graph-model.js` — conversión pura modelo de máquina <-> elementos de Cytoscape
-- `js/fsm-graph-editor.js` — editor gráfico de máquinas (Cytoscape + edgehandles)
-- `js/fsm-render.js` — tablas, particiones, reemplazo, inaccesibles y diagrama reducido
-- `js/fsm-main.js` — integra la pantalla de reducción de máquinas
+- `js/automatas-pila/parser.js` — traduce la notación del APD (`q] scan (a,2) (b,3)`) al modelo de datos
+- `js/automatas-pila/simulator.js` — motor de simulación no determinística (BFS de configuraciones)
+- `js/automatas-pila/graph-model.js` — conversión pura modelo <-> elementos de Cytoscape
+- `js/automatas-pila/graph-editor.js` — editor gráfico interactivo (Cytoscape + edgehandles)
+- `js/compartido/curve-geometry.js` — geometría pura para doblar transiciones arrastrando (estilo JFLAP)
+- `js/automatas-pila/test-runner.js` — corre un string o una tanda de strings contra el autómata
+- `js/automatas-pila/tree-layout.js` — layout del árbol de configuraciones
+- `js/automatas-pila/tree-render.js` — dibuja el árbol (SVG) y la tabla de resultados batch
+- `js/automatas-pila/examples.js` — ejemplos precargados del APD (tomados del apunte)
+- `js/automatas-pila/main.js` — integra la pantalla del APD
+- `js/algoritmo-cyk/cyk.js` — núcleo puro del algoritmo CYK (tabla, traza y aceptación)
+- `js/algoritmo-cyk/cyk-grammar.js` — parser y validador de gramáticas en FNC
+- `js/algoritmo-cyk/cyk-render.js` — tabla triangular, veredicto y detalle de celdas
+- `js/algoritmo-cyk/cyk-main.js` — integra la pantalla CYK
+- `js/gramaticas-libres-contexto/cfg-grammar.js` — parser genérico de GLC (producciones, λ y `[X…Y]`)
+- `js/gramaticas-libres-contexto/cfg-useless.js` — marcado T y marcado Σ con trazas acumuladas
+- `js/gramaticas-libres-contexto/cfg-lambda.js` — cálculo de ANUL y expansión de producciones λ
+- `js/gramaticas-libres-contexto/cfg-nongen.js` — autómata `M(G)`, caminos simples y reglas 1/2
+- `js/gramaticas-libres-contexto/cfg-render.js` — tablas, conjuntos y gramáticas resultantes de GLC
+- `js/gramaticas-libres-contexto/cfg-main.js` — integra la pantalla de transformaciones de GLC
+- `js/formas-canonicas/fc-bien.js` — pasos 1 a 4 (λ, expansión de Σ, no generativas, inútiles) con adaptadores sobre `cfg-*`
+- `js/formas-canonicas/fc-normal.js` — pasos 5 y 6 del camino A (producciones largas y terminales mixtos)
+- `js/formas-canonicas/fc-standard.js` — recursión por izquierda y sustitución de handles del camino B
+- `js/formas-canonicas/fc-validate.js` — validadores de bien conformada, FNC y FNG
+- `js/formas-canonicas/fc-pipeline.js` — orquesta los caminos y arma los pasos con sus trazas
+- `js/formas-canonicas/fc-render.js` — bloques de paso, detalles, checkpoint y resultado final
+- `js/formas-canonicas/fc-main.js` — integra la pantalla de formas canónicas
+- `js/gramaticas-regulares/gr-linear.js` — clasificación, conversión derecha ↔ izquierda, derivaciones y equivalencia
+- `js/gramaticas-regulares/gr-render.js` — tablas de construcción/conversión, derivaciones y resultado de equivalencia
+- `js/gramaticas-regulares/gr-main.js` — integra la pantalla de gramáticas regulares
+- `js/conversion-automata-pila-gramatica/apdglc.js` — Tabla 2: B, N y producción de las seis reglas a partir del modelo del APD
+- `js/conversion-automata-pila-gramatica/apdglc-render.js` — instrucciones impropias, B/N/L(M), reglas y gramática resultante
+- `js/conversion-automata-pila-gramatica/apdglc-main.js` — integra la pantalla APD → GLC
+- `js/automatas-finitos/fa-model.js` — modelo compartido de autómata finito (Q, Σ, δ, I, F)
+- `js/automatas-finitos/fa-parser.js` — parser del formato de texto de AEF / AEF-λ
+- `js/automatas-finitos/fa-lambda.js` — λ-clausura, Tablas 1/2/3, F' y AEFND resultante
+- `js/automatas-finitos/fa-render.js` — tablas, notas, detalle celda a celda y diagramas
+- `js/automatas-finitos/fa-main.js` — integra la pantalla AEF-λ → AEFND
+- `js/determinizacion-automatas-finitos/fa-subset.js` — construcción por conjuntos accesibles (AEFND → AEFD), árbol, pasos y tabla
+- `js/automatas-finitos/fa-graph-model.js` — conversión pura modelo de AEF <-> elementos de Cytoscape (símbolos agrupados)
+- `js/automatas-finitos/fa-graph-editor.js` — editor gráfico del AEFND (Cytoscape + edgehandles)
+- `js/determinizacion-automatas-finitos/aefd-render.js` — árbol de conjuntos, tabla, diagrama y notas del AEFD
+- `js/determinizacion-automatas-finitos/aefd-main.js` — integra la pantalla AEFND → AEFD
+- `js/compartido/svg-automaton.js` — dibujo SVG compartido de autómatas finitos
+- `js/reduccion-maquinas/fsm-model.js` — modelo puro de máquina (aceptor, Moore, Mealy), alfabeto, tabla y validaciones
+- `js/reduccion-maquinas/fsm-reduce.js` — particionado, códigos, nombres de bloque, reemplazo, inaccesibles y máquina reducida
+- `js/reduccion-maquinas/fsm-graph-model.js` — conversión pura modelo de máquina <-> elementos de Cytoscape
+- `js/reduccion-maquinas/fsm-graph-editor.js` — editor gráfico de máquinas (Cytoscape + edgehandles)
+- `js/reduccion-maquinas/fsm-render.js` — tablas, particiones, reemplazo, inaccesibles y diagrama reducido
+- `js/reduccion-maquinas/fsm-main.js` — integra la pantalla de reducción de máquinas
 
 ## Tests (opcional, para desarrollo)
 

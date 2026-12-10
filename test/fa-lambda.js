@@ -5,9 +5,9 @@
  * verificación por equivalencia: M (con λ) y M' aceptan exactamente los
  * mismos strings de longitud ≤ 6.
  */
-const FA = require("../js/fa-model.js");
-const FAParser = require("../js/fa-parser.js");
-const FALambda = require("../js/fa-lambda.js");
+const FA = require("../js/automatas-finitos/fa-model.js");
+const FAParser = require("../js/automatas-finitos/fa-parser.js");
+const FALambda = require("../js/automatas-finitos/fa-lambda.js");
 
 let passed = 0;
 let failed = 0;

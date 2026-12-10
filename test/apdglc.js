@@ -1,15 +1,15 @@
 /**
  * Tests del módulo de construcción de GLC a partir de un APD propio
- * (js/apdglc.js), según la Tabla 2 de SSL3 (Unidad IV).
+ * (js/conversion-automata-pila-gramatica/apdglc.js), según la Tabla 2 de SSL3 (Unidad IV).
  *
  * Casos de oro tomados de docs/apd-glc.md:
  *   - M_dp, M_cm y M_mi, comparados producción por producción.
  *   - APDP del Ejemplo 1 de la Unidad IV, por conteos y listas de R1/R4/R5/R6.
  *   - APD impropio, que debe rechazarse con la instrucción impropia.
  */
-const PDAParser = require("../js/parser.js");
-const PDASimulator = require("../js/simulator.js");
-const APDGLC = require("../js/apdglc.js");
+const PDAParser = require("../js/automatas-pila/parser.js");
+const PDASimulator = require("../js/automatas-pila/simulator.js");
+const APDGLC = require("../js/conversion-automata-pila-gramatica/apdglc.js");
 
 let passed = 0;
 let failed = 0;

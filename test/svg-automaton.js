@@ -1,12 +1,12 @@
 /**
- * Tests del dibujo SVG compartido de autómatas (js/svg-automaton.js).
+ * Tests del dibujo SVG compartido de autómatas (js/compartido/svg-automaton.js).
  *
  * Cubre el encuadre centrado (incluido el auto-bucle superior), los botones
  * de zoom, la rueda del mouse, el arrastre para moverse y el botón Centrar.
  */
 const path = require("path");
 const { JSDOM } = require("jsdom");
-const SVGAutomaton = require(path.join(__dirname, "..", "js", "svg-automaton.js"));
+const SVGAutomaton = require(path.join(__dirname, "..", "js", "compartido", "svg-automaton.js"));
 
 let passed = 0;
 let failed = 0;

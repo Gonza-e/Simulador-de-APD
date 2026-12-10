@@ -48,7 +48,7 @@ function keydown(element, key) {
   );
 }
 
-const CFGMain = require("../js/cfg-main.js");
+const CFGMain = require("../js/gramaticas-libres-contexto/cfg-main.js");
 const app = CFGMain.initApp({ document });
 
 const tabButtons = document.querySelectorAll("[data-tab]");

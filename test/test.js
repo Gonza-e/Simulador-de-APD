@@ -3,8 +3,8 @@
  * EXACTOS del apunte de la materia, para asegurarnos de que la semántica
  * implementada coincide con la teoría antes de construir el resto de la app.
  */
-const { parseProgram, serializeProgram } = require("../js/parser.js");
-const { simulate, pathTo } = require("../js/simulator.js");
+const { parseProgram, serializeProgram } = require("../js/automatas-pila/parser.js");
+const { simulate, pathTo } = require("../js/automatas-pila/simulator.js");
 
 let passed = 0;
 let failed = 0;

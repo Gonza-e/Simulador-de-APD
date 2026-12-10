@@ -28,7 +28,7 @@
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
-    module.exports = factory(require("./graph-model.js"), require("./curve-geometry.js"));
+    module.exports = factory(require("./graph-model.js"), require("../compartido/curve-geometry.js"));
   } else {
     root.PDAGraphEditor = factory(root.PDAGraphModel, root.PDACurveGeometry);
   }

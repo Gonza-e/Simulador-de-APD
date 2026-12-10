@@ -14,8 +14,8 @@
  * toda la lógica de arrastrar-y-soltar sin necesidad de un mouse real.
  */
 const cytoscape = require("cytoscape");
-const PDAGraphEditor = require("../js/graph-editor.js");
-const { curveFromHandle } = require("../js/curve-geometry.js");
+const PDAGraphEditor = require("../js/automatas-pila/graph-editor.js");
+const { curveFromHandle } = require("../js/compartido/curve-geometry.js");
 
 let passed = 0;
 let failed = 0;
@@ -45,7 +45,7 @@ check(
 // -------------------------------------------------------------------
 section("unpanify también se aplica a aristas cargadas vía loadModel (no sólo addTransition)");
 
-const { parseProgram } = require("../js/parser.js");
+const { parseProgram } = require("../js/automatas-pila/parser.js");
 const loadedModel = parseProgram(`
   1] scan (a,2)
   2] write (a,1)

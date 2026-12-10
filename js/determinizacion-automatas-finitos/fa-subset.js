@@ -24,7 +24,7 @@
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
-    module.exports = factory(require("./fa-model.js"));
+    module.exports = factory(require("../automatas-finitos/fa-model.js"));
   } else {
     root.FASubset = factory(root.FA);
   }
