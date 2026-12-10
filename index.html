@@ -24,7 +24,7 @@
     </div>
     <nav class="menu-nav" aria-label="Navegación del menú">
       <a href="#herramientas">Herramientas</a>
-      <a href="aefd.html">Novedad</a>
+      <a href="red.html">Novedad</a>
     </nav>
   </header>
 
@@ -39,7 +39,7 @@
       <h1>Lenguajes que<br /><em>cobran vida</em>.</h1>
 
       <p class="menu-lead">
-        Ocho simuladores para autómatas, gramáticas y análisis sintáctico.
+        Nueve simuladores para autómatas, gramáticas y análisis sintáctico.
         Editá, ejecutá y entendé cada paso, sin instalar nada.
       </p>
 
@@ -55,89 +55,118 @@
     <section id="herramientas" class="menu-tools" aria-labelledby="menu-tools-title">
       <h2 id="menu-tools-title" class="menu-tools-title">Herramientas</h2>
 
-      <div class="menu-grid">
-        <a class="menu-card" href="apd.html">
-          <span class="menu-card-tag">1]</span>
-          <h2>Simulador de APD</h2>
-          <p>
-            Autómatas Push-Down con instrucciones <code>scan</code> / <code>write</code> /
-            <code>read</code>, edición gráfica del autómata, no-determinismo y árbol de
-            configuraciones.
-          </p>
-          <span class="menu-card-cta">Abrir simulador →</span>
-        </a>
+      <section
+        id="primer-parcial"
+        class="menu-group"
+        aria-labelledby="menu-primer-title"
+      >
+        <h2 id="menu-primer-title" class="menu-group-title">Primer parcial</h2>
 
-        <a class="menu-card" href="cyk.html">
-          <span class="menu-card-tag">2]</span>
-          <h2>Simulador CYK</h2>
-          <p>
-            Algoritmo Cocke-Younger-Kasami para gramáticas en Forma Normal de Chomsky:
-            tabla triangular, traza de cada celda y decisión de pertenencia.
-          </p>
-          <span class="menu-card-cta">Abrir simulador →</span>
-        </a>
+        <div class="menu-grid">
+          <a class="menu-card" href="gr.html">
+            <span class="menu-card-tag">4]</span>
+            <h2>Gramáticas regulares</h2>
+            <p>
+              Conversión entre gramática lineal por derecha y por izquierda con la tabla
+              del apunte, derivación espejada y comprobación de equivalencia.
+            </p>
+            <span class="menu-card-cta">Abrir simulador →</span>
+          </a>
 
-        <a class="menu-card" href="glc.html">
-          <span class="menu-card-tag">3]</span>
-          <h2>Transformaciones de GLC</h2>
-          <p>
-            Eliminación de producciones inútiles, λ y no generativas sobre gramáticas
-            libres de contexto, con la traza de cada iteración y la gramática resultante.
-          </p>
-          <span class="menu-card-cta">Abrir simulador →</span>
-        </a>
+          <a class="menu-card" href="fa.html">
+            <span class="menu-card-tag">6]</span>
+            <h2>Autómatas finitos</h2>
+            <p>
+              Conversión de un AEF-λ a un AEF no determinístico por el método de 3
+              tablas: λ-clausura, P(λ[q],s), P'(q,s) y diagramas de ambos autómatas.
+            </p>
+            <span class="menu-card-cta">Abrir simulador →</span>
+          </a>
 
-        <a class="menu-card" href="gr.html">
-          <span class="menu-card-tag">4]</span>
-          <h2>Gramáticas regulares</h2>
-          <p>
-            Conversión entre gramática lineal por derecha y por izquierda con la tabla
-            del apunte, derivación espejada y comprobación de equivalencia.
-          </p>
-          <span class="menu-card-cta">Abrir simulador →</span>
-        </a>
+          <a class="menu-card" href="aefd.html">
+            <span class="menu-card-tag">8]</span>
+            <h2>AEFND → AEFD</h2>
+            <p>
+              Construcción por conjuntos accesibles con editor gráfico del AEFND:
+              árbol de conjuntos, estado trampa ∅, tabla y diagrama del AEFD paso a paso.
+            </p>
+            <span class="menu-card-cta">Abrir simulador →</span>
+          </a>
 
-        <a class="menu-card" href="apd-glc.html">
-          <span class="menu-card-tag">5]</span>
-          <h2>APD → GLC</h2>
-          <p>
-            Construcción de una gramática libre de contexto a partir de un APD propio,
-            aplicando las seis reglas de la Tabla 2 con B, N y la traza por regla.
-          </p>
-          <span class="menu-card-cta">Abrir simulador →</span>
-        </a>
+          <a class="menu-card" href="red.html">
+            <span class="menu-card-tag">9]</span>
+            <h2>Reducción de máquinas</h2>
+            <p>
+              Minimización de estados para aceptores, Moore y Mealy: particiones
+              P1, P2…, códigos, tabla de reemplazo y máquina reducida con
+              editor gráfico.
+            </p>
+            <span class="menu-card-cta">Abrir simulador →</span>
+          </a>
+        </div>
+      </section>
 
-        <a class="menu-card" href="fa.html">
-          <span class="menu-card-tag">6]</span>
-          <h2>Autómatas finitos</h2>
-          <p>
-            Conversión de un AEF-λ a un AEF no determinístico por el método de 3
-            tablas: λ-clausura, P(λ[q],s), P'(q,s) y diagramas de ambos autómatas.
-          </p>
-          <span class="menu-card-cta">Abrir simulador →</span>
-        </a>
+      <section
+        id="segundo-parcial"
+        class="menu-group"
+        aria-labelledby="menu-segundo-title"
+      >
+        <h2 id="menu-segundo-title" class="menu-group-title">Segundo parcial</h2>
 
-        <a class="menu-card" href="fc.html">
-          <span class="menu-card-tag">7]</span>
-          <h2>Formas canónicas</h2>
-          <p>
-            Transformación paso a paso de una GLC a forma normal de Chomsky o a
-            forma estándar de Greibach: bien conformada, recursión por izquierda
-            y handles terminales.
-          </p>
-          <span class="menu-card-cta">Abrir simulador →</span>
-        </a>
+        <div class="menu-grid">
+          <a class="menu-card" href="apd.html">
+            <span class="menu-card-tag">1]</span>
+            <h2>Simulador de APD</h2>
+            <p>
+              Autómatas Push-Down con instrucciones <code>scan</code> / <code>write</code> /
+              <code>read</code>, edición gráfica del autómata, no-determinismo y árbol de
+              configuraciones.
+            </p>
+            <span class="menu-card-cta">Abrir simulador →</span>
+          </a>
 
-        <a class="menu-card" href="aefd.html">
-          <span class="menu-card-tag">8]</span>
-          <h2>AEFND → AEFD</h2>
-          <p>
-            Construcción por conjuntos accesibles con editor gráfico del AEFND:
-            árbol de conjuntos, estado trampa ∅, tabla y diagrama del AEFD paso a paso.
-          </p>
-          <span class="menu-card-cta">Abrir simulador →</span>
-        </a>
-      </div>
+          <a class="menu-card" href="cyk.html">
+            <span class="menu-card-tag">2]</span>
+            <h2>Simulador CYK</h2>
+            <p>
+              Algoritmo Cocke-Younger-Kasami para gramáticas en Forma Normal de Chomsky:
+              tabla triangular, traza de cada celda y decisión de pertenencia.
+            </p>
+            <span class="menu-card-cta">Abrir simulador →</span>
+          </a>
+
+          <a class="menu-card" href="glc.html">
+            <span class="menu-card-tag">3]</span>
+            <h2>Transformaciones de GLC</h2>
+            <p>
+              Eliminación de producciones inútiles, λ y no generativas sobre gramáticas
+              libres de contexto, con la traza de cada iteración y la gramática resultante.
+            </p>
+            <span class="menu-card-cta">Abrir simulador →</span>
+          </a>
+
+          <a class="menu-card" href="apd-glc.html">
+            <span class="menu-card-tag">5]</span>
+            <h2>APD → GLC</h2>
+            <p>
+              Construcción de una gramática libre de contexto a partir de un APD propio,
+              aplicando las seis reglas de la Tabla 2 con B, N y la traza por regla.
+            </p>
+            <span class="menu-card-cta">Abrir simulador →</span>
+          </a>
+
+          <a class="menu-card" href="fc.html">
+            <span class="menu-card-tag">7]</span>
+            <h2>Formas canónicas</h2>
+            <p>
+              Transformación paso a paso de una GLC a forma normal de Chomsky o a
+              forma estándar de Greibach: bien conformada, recursión por izquierda
+              y handles terminales.
+            </p>
+            <span class="menu-card-cta">Abrir simulador →</span>
+          </a>
+        </div>
+      </section>
     </section>
   </main>
 

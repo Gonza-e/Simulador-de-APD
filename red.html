@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Reducción de máquinas · Aceptor, Moore y Mealy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap"
+  rel="stylesheet"
+/>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/red.css" />
+</head>
+<body>
+  <header class="pda-header pda-header-wide">
+    <div class="pda-header-title">
+      <span class="pda-brand-mark">MQ]</span>
+      <div>
+        <h1>Reducción de máquinas</h1>
+        <p class="pda-subtitle">
+          aceptor · Moore · Mealy · editor gráfico · paso a paso
+        </p>
+      </div>
+    </div>
+    <div class="pda-header-actions">
+      <a class="pda-back-link" href="index.html">← Volver al menú</a>
+    </div>
+  </header>
+
+  <main class="pda-main red-main">
+    <div class="pda-panel">
+      <h2 class="pda-section-title">
+        <span class="pda-tag">1]</span> tipo de máquina
+      </h2>
+
+      <p class="red-intro">
+        Elegí el tipo de máquina y armala en el editor. El algoritmo de
+        particionado es el mismo para los tres tipos: sólo cambia la
+        partición inicial <code>P1</code>. Los aceptores tienen que ser
+        determinísticos; si no lo son, primero hay que convertirlos a AEFD.
+      </p>
+
+      <div class="red-type-selector" role="group" aria-label="Tipo de máquina">
+        <button
+          type="button"
+          class="red-type-btn red-active"
+          data-tipo="aceptor"
+          aria-pressed="true"
+        >
+          Aceptor
+        </button>
+        <button
+          type="button"
+          class="red-type-btn"
+          data-tipo="moore"
+          aria-pressed="false"
+        >
+          Estados (Moore)
+        </button>
+        <button
+          type="button"
+          class="red-type-btn"
+          data-tipo="mealy"
+          aria-pressed="false"
+        >
+          Transición (Mealy)
+        </button>
+      </div>
+
+      <div id="red-type-confirm" class="red-type-confirm" hidden></div>
+
+      <h2 class="pda-section-title">
+        <span class="pda-tag">2]</span> máquina de entrada
+      </h2>
+
+      <div class="pda-graph-toolbar">
+        <button id="red-add-state" class="pda-btn pda-btn-secondary" type="button">
+          + Estado
+        </button>
+        <button id="red-add-transition" class="pda-btn pda-btn-secondary" type="button">
+          + Transición
+        </button>
+        <button id="red-toggle-initial" class="pda-btn pda-btn-ghost" type="button">
+          Inicial ⇄
+        </button>
+        <button id="red-toggle-final" class="pda-btn pda-btn-ghost" type="button">
+          Final ⇄
+        </button>
+        <button id="red-delete-selected" class="pda-btn pda-btn-danger" type="button">
+          Eliminar
+        </button>
+        <button id="red-reset-curve" class="pda-btn pda-btn-ghost" type="button">
+          Restablecer curva
+        </button>
+        <button id="red-clear" class="pda-btn pda-btn-ghost" type="button">
+          Limpiar
+        </button>
+      </div>
+
+      <div class="pda-graph-subbar">
+        <span class="pda-graph-hint">
+          <strong>+ Transición</strong>: click en un estado y luego en otro
+          (o dos veces en el mismo, para un bucle). Los símbolos se separan
+          con coma (<code>0,1</code>). Arrastrá sobre una transición para
+          doblarla; doble click para editarla.
+        </span>
+      </div>
+
+      <div id="red-graph-canvas" class="pda-graph-canvas red-graph-canvas"></div>
+
+      <div class="red-example-row">
+        <label class="red-example-label" for="red-example">Ejemplo</label>
+        <select id="red-example" class="pda-select red-example"></select>
+        <button id="red-load-example" class="pda-btn pda-btn-secondary" type="button">
+          Cargar ejemplo
+        </button>
+      </div>
+
+      <div id="red-messages" class="red-messages" aria-live="polite"></div>
+    </div>
+
+    <div class="pda-panel">
+      <h2 class="pda-section-title">
+        <span class="pda-tag">3]</span> reducción
+      </h2>
+
+      <div class="red-actions">
+        <button id="red-reduce" class="pda-btn pda-btn-primary" type="button">
+          Reducir
+        </button>
+        <button id="red-step" class="pda-btn pda-btn-secondary" type="button">
+          Paso a paso
+        </button>
+      </div>
+
+      <div id="red-step-controls" class="red-step-controls" hidden>
+        <button id="red-step-prev" class="pda-btn pda-btn-ghost" type="button">
+          Anterior
+        </button>
+        <button id="red-step-next" class="pda-btn pda-btn-secondary" type="button">
+          Siguiente
+        </button>
+        <button id="red-step-all" class="pda-btn pda-btn-secondary" type="button">
+          Mostrar todo
+        </button>
+        <span id="red-step-status" class="red-step-status"></span>
+      </div>
+
+      <div id="red-results" class="red-results" hidden></div>
+    </div>
+
+    <div id="modal-root"></div>
+  </main>
+
+  <!-- Librerías de terceros (CDN). cytoscape-edgehandles necesita lodash. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.17.21/lodash.min.js"></script>
+  <script src="https://unpkg.com/cytoscape@3.34.0/dist/cytoscape.min.js"></script>
+  <script src="https://unpkg.com/cytoscape-edgehandles@4.0.1/cytoscape-edgehandles.js"></script>
+
+  <!-- Módulos propios, en orden de dependencia -->
+  <script src="js/curve-geometry.js"></script>
+  <script src="js/fsm-model.js"></script>
+  <script src="js/fsm-reduce.js"></script>
+  <script src="js/fsm-graph-model.js"></script>
+  <script src="js/fsm-graph-editor.js"></script>
+  <script src="js/fsm-render.js"></script>
+  <script src="js/fsm-main.js"></script>
+</body>
+</html>

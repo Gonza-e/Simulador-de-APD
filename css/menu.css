@@ -217,6 +217,43 @@
   gap: 18px;
 }
 
+/* ---------------------------------------------------------------------
+   Grupos por parcial
+   --------------------------------------------------------------------- */
+.menu-group + .menu-group {
+  margin-top: 46px;
+}
+
+.menu-group-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 18px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+}
+
+.menu-group-title::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+}
+
+.menu-group-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--border), transparent);
+}
+
 .menu-card {
   position: relative;
   grid-column: span 2;
@@ -378,6 +415,10 @@
 
   .menu-nav {
     display: none;
+  }
+
+  .menu-group + .menu-group {
+    margin-top: 36px;
   }
 
   .menu-card {
