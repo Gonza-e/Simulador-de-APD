@@ -1,9 +1,9 @@
 /**
- * Tests del núcleo CYK (js/cyk.js) con el caso de oro del anexo de SSL3:
+ * Tests del núcleo CYK (js/algoritmo-cyk/cyk.js) con el caso de oro del anexo de SSL3:
  * gramática de paréntesis en FNC y ω = (())().
  */
-const { run } = require("../js/cyk.js");
-const { parseGrammar } = require("../js/cyk-grammar.js");
+const { run } = require("../js/algoritmo-cyk/cyk.js");
+const { parseGrammar } = require("../js/algoritmo-cyk/cyk-grammar.js");
 
 let passed = 0;
 let failed = 0;

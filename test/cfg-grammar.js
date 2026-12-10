@@ -1,7 +1,7 @@
 /**
- * Tests del parser genérico de GLC (js/cfg-grammar.js).
+ * Tests del parser genérico de GLC (js/gramaticas-libres-contexto/cfg-grammar.js).
  */
-const CFG = require("../js/cfg-grammar.js");
+const CFG = require("../js/gramaticas-libres-contexto/cfg-grammar.js");
 
 let passed = 0;
 let failed = 0;

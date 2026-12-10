@@ -13,7 +13,7 @@
  * este archivo).
  */
 const cytoscape = require("cytoscape");
-const PDAGraphEditor = require("../js/graph-editor.js");
+const PDAGraphEditor = require("../js/automatas-pila/graph-editor.js");
 
 let passed = 0;
 let failed = 0;

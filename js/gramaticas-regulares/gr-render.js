@@ -12,7 +12,7 @@
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
     module.exports = factory(
-      require("./cfg-grammar.js"),
+      require("../gramaticas-libres-contexto/cfg-grammar.js"),
       require("./gr-linear.js")
     );
   } else {

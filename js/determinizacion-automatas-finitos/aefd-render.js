@@ -20,8 +20,8 @@
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
     module.exports = factory(
-      require("./fa-model.js"),
-      require("./svg-automaton.js")
+      require("../automatas-finitos/fa-model.js"),
+      require("../compartido/svg-automaton.js")
     );
   } else {
     root.AEFDRender = factory(root.FA, root.SVGAutomaton);

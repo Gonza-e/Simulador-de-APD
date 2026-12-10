@@ -1,7 +1,7 @@
 const { JSDOM } = require("jsdom");
-const { parseProgram } = require("../js/parser.js");
-const { runSingleTest, runBatchTest } = require("../js/test-runner.js");
-const { renderTree, renderBatchTable } = require("../js/tree-render.js");
+const { parseProgram } = require("../js/automatas-pila/parser.js");
+const { runSingleTest, runBatchTest } = require("../js/automatas-pila/test-runner.js");
+const { renderTree, renderBatchTable } = require("../js/automatas-pila/tree-render.js");
 
 let passed = 0;
 let failed = 0;

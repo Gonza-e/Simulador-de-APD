@@ -1,4 +1,4 @@
-const { curveFromHandle, handlePosition } = require("../js/curve-geometry.js");
+const { curveFromHandle, handlePosition } = require("../js/compartido/curve-geometry.js");
 
 let passed = 0;
 let failed = 0;

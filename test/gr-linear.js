@@ -1,13 +1,13 @@
 /**
- * Tests del módulo de gramáticas regulares (js/gr-linear.js).
+ * Tests del módulo de gramáticas regulares (js/gramaticas-regulares/gr-linear.js).
  *
  * Casos de oro:
  *   - Ejemplo 14 del apunte (L = a*b*), conversión en ambos sentidos.
  *   - Ejemplo 4 de la Unidad II (L = (10)*1).
  *   - Ejemplo 6 de la Unidad II (L = 1*000*).
  */
-const GR = require("../js/gr-linear.js");
-const CFG = require("../js/cfg-grammar.js");
+const GR = require("../js/gramaticas-regulares/gr-linear.js");
+const CFG = require("../js/gramaticas-libres-contexto/cfg-grammar.js");
 
 let passed = 0;
 let failed = 0;

@@ -46,7 +46,7 @@ function change(element) {
   element.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
 }
 
-const FAMain = require("../js/fa-main.js");
+const FAMain = require("../js/automatas-finitos/fa-main.js");
 const app = FAMain.initApp({
   document,
   cytoscapeLib: cytoscape,

@@ -26,7 +26,7 @@
   if (typeof module === "object" && module.exports) {
     module.exports = factory(
       require("./fa-graph-model.js"),
-      require("./curve-geometry.js")
+      require("../compartido/curve-geometry.js")
     );
   } else {
     root.FAGraphEditor = factory(root.FAGraphModel, root.PDACurveGeometry);

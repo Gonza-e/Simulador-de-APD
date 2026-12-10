@@ -20,10 +20,10 @@
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
     module.exports = factory(
-      require("./cfg-grammar.js"),
-      require("./cfg-lambda.js"),
-      require("./cfg-nongen.js"),
-      require("./cfg-useless.js")
+      require("../gramaticas-libres-contexto/cfg-grammar.js"),
+      require("../gramaticas-libres-contexto/cfg-lambda.js"),
+      require("../gramaticas-libres-contexto/cfg-nongen.js"),
+      require("../gramaticas-libres-contexto/cfg-useless.js")
     );
   } else {
     root.FCBien = factory(

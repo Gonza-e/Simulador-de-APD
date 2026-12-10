@@ -36,7 +36,7 @@ dom.window.alert = function () {
   alertCalled = true;
 };
 
-const CYKMain = require("../js/cyk-main.js");
+const CYKMain = require("../js/algoritmo-cyk/cyk-main.js");
 const app = CYKMain.initApp({ document });
 
 // -------------------------------------------------------------------

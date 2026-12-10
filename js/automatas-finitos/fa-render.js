@@ -9,7 +9,7 @@
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
-    module.exports = factory(require("./fa-model.js"), require("./svg-automaton.js"));
+    module.exports = factory(require("./fa-model.js"), require("../compartido/svg-automaton.js"));
   } else {
     root.FARender = factory(root.FA, root.SVGAutomaton);
   }

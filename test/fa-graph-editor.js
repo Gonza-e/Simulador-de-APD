@@ -8,10 +8,10 @@
  *   - el editor del AEFND sigue rechazando λ al editarlas a mano.
  */
 const cytoscape = require("cytoscape");
-const FAGraphEditor = require("../js/fa-graph-editor.js");
-const FAGraphModel = require("../js/fa-graph-model.js");
-const FAParser = require("../js/fa-parser.js");
-const FA = require("../js/fa-model.js");
+const FAGraphEditor = require("../js/automatas-finitos/fa-graph-editor.js");
+const FAGraphModel = require("../js/automatas-finitos/fa-graph-model.js");
+const FAParser = require("../js/automatas-finitos/fa-parser.js");
+const FA = require("../js/automatas-finitos/fa-model.js");
 
 let passed = 0;
 let failed = 0;

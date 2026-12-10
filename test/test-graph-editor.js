@@ -6,10 +6,10 @@
  * negocio queda validada igual.
  */
 const cytoscape = require("cytoscape");
-const PDAGraphEditor = require("../js/graph-editor.js");
-const PDAGraphModel = require("../js/graph-model.js");
-const { parseProgram, serializeProgram } = require("../js/parser.js");
-const { simulate } = require("../js/simulator.js");
+const PDAGraphEditor = require("../js/automatas-pila/graph-editor.js");
+const PDAGraphModel = require("../js/automatas-pila/graph-model.js");
+const { parseProgram, serializeProgram } = require("../js/automatas-pila/parser.js");
+const { simulate } = require("../js/automatas-pila/simulator.js");
 
 let passed = 0;
 let failed = 0;

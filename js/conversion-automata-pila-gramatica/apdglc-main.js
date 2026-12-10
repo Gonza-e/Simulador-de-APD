@@ -13,7 +13,7 @@
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
     module.exports = factory(
-      require("./parser.js"),
+      require("../automatas-pila/parser.js"),
       require("./apdglc.js"),
       require("./apdglc-render.js")
     );

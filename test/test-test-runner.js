@@ -1,6 +1,6 @@
-const { parseProgram } = require("../js/parser.js");
-const { runSingleTest, runBatchTest, tokenize, formatSymbols, buildForest, maxDepth } = require("../js/test-runner.js");
-const { layoutForest, computeBounds } = require("../js/tree-layout.js");
+const { parseProgram } = require("../js/automatas-pila/parser.js");
+const { runSingleTest, runBatchTest, tokenize, formatSymbols, buildForest, maxDepth } = require("../js/automatas-pila/test-runner.js");
+const { layoutForest, computeBounds } = require("../js/automatas-pila/tree-layout.js");
 
 let passed = 0;
 let failed = 0;

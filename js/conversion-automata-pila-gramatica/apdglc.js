@@ -4,7 +4,7 @@
  * Construcción de una GLC a partir de un APD propio, aplicando la Tabla 2
  * de SSL3 (Unidad IV, I.5.3 y 5.4).
  *
- * Entrada: el modelo ya parseado por js/parser.js:
+ * Entrada: el modelo ya parseado por js/automatas-pila/parser.js:
  *
  *   {
  *     instructions: Map<label, { label, type, transitions:[{symbol,to}] }>,

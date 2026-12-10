@@ -1,12 +1,12 @@
 /**
- * Tests de eliminación de producciones inútiles (js/cfg-useless.js).
+ * Tests de eliminación de producciones inútiles (js/gramaticas-libres-contexto/cfg-useless.js).
  *
  * Dorados del apunte (Ej. 5) y del parcial 2016 toma 2. El segundo caso
  * está transcripto de una foto, por eso queda marcado como
  * "verificar transcripción".
  */
-const CFG = require("../js/cfg-grammar.js");
-const CFGUseless = require("../js/cfg-useless.js");
+const CFG = require("../js/gramaticas-libres-contexto/cfg-grammar.js");
+const CFGUseless = require("../js/gramaticas-libres-contexto/cfg-useless.js");
 
 let passed = 0;
 let failed = 0;

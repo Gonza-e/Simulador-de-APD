@@ -29,7 +29,7 @@ if (dom.window.URL && dom.window.URL.createObjectURL) {
   global.URL = dom.window.URL;
 }
 
-const PDAMain = require("../js/main.js");
+const PDAMain = require("../js/automatas-pila/main.js");
 
 // Storage en memoria (no localStorage real) para no depender de nada externo.
 function makeMemoryStorage() {

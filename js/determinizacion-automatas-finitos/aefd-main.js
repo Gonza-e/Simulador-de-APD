@@ -13,9 +13,9 @@
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
     module.exports = factory(
-      require("./fa-parser.js"),
+      require("../automatas-finitos/fa-parser.js"),
       require("./fa-subset.js"),
-      require("./fa-graph-editor.js"),
+      require("../automatas-finitos/fa-graph-editor.js"),
       require("./aefd-render.js")
     );
   } else {

@@ -1,5 +1,5 @@
 /**
- * Tests de eliminación de producciones no generativas (js/cfg-nongen.js).
+ * Tests de eliminación de producciones no generativas (js/gramaticas-libres-contexto/cfg-nongen.js).
  *
  * Dorado principal: Ej. 6 del apunte, con 15 producciones y los símbolos
  * [AA], [AC], [ABC] y [BC].
@@ -9,8 +9,8 @@
  *   I = Q alcanzables desde Σ → A o que aparecen con contexto (αβ ≠ λ).
  *   F = Q con una producción A → β donde β ∉ N.
  */
-const CFG = require("../js/cfg-grammar.js");
-const CFGNongen = require("../js/cfg-nongen.js");
+const CFG = require("../js/gramaticas-libres-contexto/cfg-grammar.js");
+const CFGNongen = require("../js/gramaticas-libres-contexto/cfg-nongen.js");
 
 let passed = 0;
 let failed = 0;

@@ -1,7 +1,7 @@
 /**
- * Tests del parser/validador de gramáticas en FNC (js/cyk-grammar.js).
+ * Tests del parser/validador de gramáticas en FNC (js/algoritmo-cyk/cyk-grammar.js).
  */
-const { parseGrammar } = require("../js/cyk-grammar.js");
+const { parseGrammar } = require("../js/algoritmo-cyk/cyk-grammar.js");
 
 let passed = 0;
 let failed = 0;
