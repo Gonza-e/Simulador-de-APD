@@ -1,6 +1,6 @@
 # Simuladores de Sintaxis y Semántica de Lenguajes
 
-Este repositorio reúne nueve herramientas web para la materia Sintaxis y
+Este repositorio reúne diez herramientas web para la materia Sintaxis y
 Semántica de Lenguajes:
 
 - **Simulador de Autómatas Push-Down (APD)** — notación `scan` / `write` /
@@ -24,6 +24,9 @@ Semántica de Lenguajes:
 - **Reducción de máquinas** — minimización de aceptores, Moore y Mealy por
   particionado, con particiones, códigos, tabla de reemplazo y máquina
   reducida.
+- **Ecuaciones de conjuntos** — sistemas lineales por derecha resueltos con
+  la regla de Arden, desde ecuaciones escritas o desde un AEF, con reglas
+  previas, prop.distrib. y sustitución hacia atrás.
 
 ## Uso (GitHub Pages / cualquier hosting estático)
 
@@ -33,7 +36,7 @@ Pages (la raíz del sitio muestra ese mismo menú).
 
 ## Pantallas
 
-- `index.html` — menú inicial con las nueve tarjetas de acceso.
+- `index.html` — menú inicial con las diez tarjetas de acceso.
 - `apd.html` — simulador de APD.
 - `cyk.html` — simulador CYK.
 - `glc.html` — transformaciones de GLC.
@@ -44,6 +47,8 @@ Pages (la raíz del sitio muestra ese mismo menú).
 - `aefd.html` — AEFND → AEFD por conjuntos accesibles, con editor gráfico.
 - `red.html` — reducción de máquinas (aceptor, Moore y Mealy) con editor
   gráfico y paso a paso.
+- `ecuaciones.html` — sistemas de ecuaciones de conjuntos (regla de Arden)
+  desde texto o desde un AEF, con paso a paso.
 
 ## Simulador de APD
 
@@ -454,6 +459,49 @@ confirmación en línea y se descarta la máquina actual.
 ejemplos del apunte: Mealy 6 → 5 y 9 → 5, Moore 3 → 2 y ya reducida, aceptor
 8 → 5, aceptor incompleto y aceptor no determinístico.
 
+## Ecuaciones de conjuntos
+
+La pantalla `ecuaciones.html` resuelve sistemas lineales por derecha de
+ecuaciones de conjuntos con la regla de Arden, mostrando la resolución línea
+por línea como en el apunte.
+
+### Entrada
+
+Dos pestañas:
+
+- **Escribir ecuaciones**: una ecuación por línea (`A = 1A ∪ 0B ∪ λ`).
+  Unión con `∪` o `|`, clausura con `*`, concatenación por yuxtaposición,
+  paréntesis, `λ`/`lambda`/`ε` y `∅`. Las incógnitas son letras mayúsculas y
+  los terminales minúsculas o dígitos. La línea `L = A ∪ B` es opcional (si
+  falta, `L` es la primera incógnita definida).
+- **Armar el AEF**: editor gráfico de autómatas finitos (el mismo de
+  AEFND → AEFD). El sistema se arma con la Proposición 2:
+  `E(q) = ∪ V(q,q') E(q') ∪ W(q)`, agrupando los símbolos de varias
+  transiciones entre los mismos estados y con `λ` al final si el estado es
+  final. No admite transiciones λ: primero hay que pasar a AEFND con el
+  simulador AEF-λ → AEFND.
+
+### Método
+
+1. **Reglas previas**: estados trampa de no aceptación (`E(q) = ∅`) y
+   estados inaccesibles desde `L`. Cada regla se muestra con sus ecuaciones
+   o términos eliminados, o "No se aplica".
+2. **Orden de eliminación**: inverso (por defecto: primero las incógnitas
+   que no están en `L` en orden inverso de definición, luego las de `L` en
+   orden inverso), directo o manual (permutación de las incógnitas vigentes).
+3. Por cada incógnita: **Regla de Arden** `X = P X ∪ Q ⇒ X = P* Q` (o "no
+   aparece en su lado derecho"), **Reemplazamos X en (m)** con la forma
+   factorizada y **prop.distrib.** para desarrollar y volver a agrupar.
+   Solo se aplican las simplificaciones del apunte.
+4. **Sustitución hacia atrás** cuando `L` tiene varias incógnitas.
+5. **Resultado** `L = …` con botón copiar y notas dinámicas (por ejemplo,
+   `P contiene λ: P*Q es la solución mínima`).
+
+**Resolver** muestra todo. **Paso a paso** revela la resolución línea por
+línea con **Paso anterior**, **Paso siguiente** y **Mostrar todo**. La
+pantalla incluye los cinco ejemplos del apunte (Ej. 15, Ej. 10, Ej. 12,
+reglas previas y coeficientes regulares).
+
 ## Gramáticas regulares
 
 La pantalla `gr.html` convierte una gramática lineal por derecha en una
@@ -565,6 +613,7 @@ apunte.
 - `gr.html` — página de gramáticas regulares
 - `apd-glc.html` — página de APD → GLC
 - `red.html` — página de reducción de máquinas (aceptor, Moore y Mealy)
+- `ecuaciones.html` — página de ecuaciones de conjuntos (regla de Arden)
 - `css/style.css` — estilos generales y del APD
 - `css/menu.css` — estilos del menú inicial
 - `css/cyk.css` — estilos del simulador CYK
@@ -575,6 +624,7 @@ apunte.
 - `css/fa.css` — estilos de la conversión AEF-λ → AEFND
 - `css/aefd.css` — estilos de AEFND → AEFD
 - `css/red.css` — estilos de la reducción de máquinas
+- `css/ecuaciones.css` — estilos de las ecuaciones de conjuntos
 - `js/automatas-pila/parser.js` — traduce la notación del APD (`q] scan (a,2) (b,3)`) al modelo de datos
 - `js/automatas-pila/simulator.js` — motor de simulación no determinística (BFS de configuraciones)
 - `js/automatas-pila/graph-model.js` — conversión pura modelo <-> elementos de Cytoscape
@@ -625,6 +675,11 @@ apunte.
 - `js/reduccion-maquinas/fsm-graph-editor.js` — editor gráfico de máquinas (Cytoscape + edgehandles)
 - `js/reduccion-maquinas/fsm-render.js` — tablas, particiones, reemplazo, inaccesibles y diagrama reducido
 - `js/reduccion-maquinas/fsm-main.js` — integra la pantalla de reducción de máquinas
+- `js/ecuaciones-conjuntos/ec-regex.js` — AST de expresiones regulares con las simplificaciones del apunte y paréntesis mínimos
+- `js/ecuaciones-conjuntos/ec-parser.js` — parser de ecuaciones escritas: términos `r X`, objetivo `L` y errores con número de línea
+- `js/ecuaciones-conjuntos/ec-system.js` — AEF → sistema (Prop. 2), reglas previas, solver con Arden/prop.distrib./sustitución hacia atrás
+- `js/ecuaciones-conjuntos/ec-render.js` — sistema numerado, reglas previas, resolución paso a paso, resultado, notas y diagrama
+- `js/ecuaciones-conjuntos/ec-main.js` — integra la pantalla de ecuaciones de conjuntos (texto y editor gráfico)
 
 ## Tests (opcional, para desarrollo)
 

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ecuaciones de conjuntos · Regla de Arden</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap"
+  rel="stylesheet"
+/>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/ecuaciones.css" />
+</head>
+<body>
+  <header class="pda-header pda-header-wide">
+    <div class="pda-header-title">
+      <span class="pda-brand-mark">EC]</span>
+      <div>
+        <h1>Ecuaciones de conjuntos</h1>
+        <p class="pda-subtitle">
+          regla de Arden · desde texto o desde un AEF · paso a paso
+        </p>
+      </div>
+    </div>
+    <div class="pda-header-actions">
+      <a class="pda-back-link" href="index.html">← Volver al menú</a>
+    </div>
+  </header>
+
+  <main class="pda-main ec-main">
+    <section class="pda-panel" id="section-input">
+      <h2 class="pda-section-title">
+        <span class="pda-tag">1]</span> entrada
+      </h2>
+
+      <p class="ec-intro">
+        Resolvé un sistema lineal por derecha con la regla de Arden
+        <code>X = P X ∪ Q ⇒ X = P* Q</code>. Podés escribir las ecuaciones o
+        armar el AEF y usar el sistema de la Proposición 2.
+      </p>
+
+      <div class="ec-tabs" role="tablist" aria-label="Entrada del sistema">
+        <button
+          id="tab-text"
+          class="ec-tab ec-tab-active"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-text"
+        >
+          Escribir ecuaciones
+        </button>
+        <button
+          id="tab-graph"
+          class="ec-tab"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-graph"
+        >
+          Armar el AEF
+        </button>
+      </div>
+
+      <div id="panel-text" class="ec-panel" role="tabpanel" aria-labelledby="tab-text">
+        <p class="ec-help">
+          Una ecuación por línea: <code>A = 1A ∪ 0B ∪ λ</code>. Unión con
+          <code>∪</code> o <code>|</code>, clausura con <code>*</code>,
+          concatenación por yuxtaposición y paréntesis. Usá
+          <code>λ</code>/<code>lambda</code>/<code>ε</code> y <code>∅</code>.
+          Incógnitas: una mayúscula; terminales: minúsculas o dígitos. La línea
+          <code>L = A ∪ B</code> es opcional.
+        </p>
+
+        <textarea
+          id="ec-text"
+          class="pda-textarea pda-code ec-textarea"
+          spellcheck="false"
+          aria-label="Sistema de ecuaciones de conjuntos"
+        ></textarea>
+
+        <div class="ec-example-row">
+          <label class="ec-example-label" for="ec-text-example">Ejemplo</label>
+          <select id="ec-text-example" class="pda-select ec-example-select">
+            <option value="1">Ejemplo 1 — apunte Ej. 15 (3 estados)</option>
+            <option value="2">Ejemplo 2 — apunte Ej. 10 y 11</option>
+            <option value="3">Ejemplo 3 — apunte Ej. 12 (L = A ∪ B)</option>
+            <option value="4">Ejemplo 4 — reglas previas</option>
+            <option value="5">Ejemplo 5 — coeficientes regulares</option>
+          </select>
+          <button id="btn-load-text-example" class="pda-btn pda-btn-secondary" type="button">
+            Cargar ejemplo
+          </button>
+        </div>
+      </div>
+
+      <div id="panel-graph" class="ec-panel" role="tabpanel" aria-labelledby="tab-graph" hidden>
+        <p class="ec-help">
+          Armá un AEF sin transiciones λ. El sistema se arma con la
+          Proposición 2: <code>E(q) = ∪ V(q,q') E(q') ∪ W(q)</code>, con
+          <code>W(q) = λ</code> si <code>q</code> es final y <code>∅</code> si no.
+        </p>
+
+        <div class="pda-graph-toolbar">
+          <button id="btn-add-state" class="pda-btn pda-btn-secondary" type="button">
+            + Estado
+          </button>
+          <button id="btn-connect" class="pda-btn pda-btn-secondary" type="button">
+            + Transición
+          </button>
+          <button id="btn-toggle-initial" class="pda-btn pda-btn-ghost" type="button">
+            Inicial ⇄
+          </button>
+          <button id="btn-toggle-final" class="pda-btn pda-btn-ghost" type="button">
+            Final ⇄
+          </button>
+          <button id="btn-delete-selected" class="pda-btn pda-btn-danger" type="button">
+            Eliminar
+          </button>
+          <button id="btn-reset-curve" class="pda-btn pda-btn-ghost" type="button">
+            Restablecer curva
+          </button>
+          <button id="btn-clear" class="pda-btn pda-btn-ghost" type="button">
+            Limpiar
+          </button>
+        </div>
+
+        <div class="pda-graph-subbar">
+          <span class="pda-graph-hint">
+            <strong>+ Transición</strong>: click en un estado y luego en otro
+            (o el mismo, para un bucle); los símbolos se separan con coma
+            (<code>0,1</code>). Arrastrá sobre una transición para doblarla;
+            doble click para cambiarle los símbolos.
+          </span>
+        </div>
+
+        <div id="graph-canvas" class="pda-graph-canvas ec-graph-canvas"></div>
+
+        <div class="ec-example-row">
+          <label class="ec-example-label" for="ec-aef-example">Ejemplo</label>
+          <select id="ec-aef-example" class="pda-select ec-example-select">
+            <option value="1">Ejemplo 1 — apunte Ej. 15 (3 estados)</option>
+            <option value="2">Ejemplo 2 — apunte Ej. 10 (L = 1(00)*1)</option>
+            <option value="3">Ejemplo 3 — apunte Ej. 12 (dos iniciales)</option>
+            <option value="4">Ejemplo 4 — reglas previas</option>
+          </select>
+          <button id="btn-load-aef-example" class="pda-btn pda-btn-secondary" type="button">
+            Cargar ejemplo
+          </button>
+        </div>
+
+        <p class="ec-help ec-help-note">
+          Si el AEF tiene transiciones λ, primero pasalo a AEFND con el
+          simulador <a href="fa.html">AEF-λ → AEFND</a>.
+        </p>
+      </div>
+
+      <div id="ec-messages" class="pda-messages ec-messages" aria-live="polite"></div>
+    </section>
+
+    <section class="pda-panel" id="section-solve">
+      <h2 class="pda-section-title">
+        <span class="pda-tag">2]</span> resolución
+      </h2>
+
+      <div class="ec-actions">
+        <label class="ec-order-label" for="ec-order">Orden de eliminación</label>
+        <select id="ec-order" class="pda-select ec-order-select">
+          <option value="inverse">Inverso (por defecto)</option>
+          <option value="direct">Directo</option>
+          <option value="manual">Manual</option>
+        </select>
+        <span id="ec-manual-row" class="ec-manual-row" hidden>
+          <input
+            id="ec-manual-order"
+            class="pda-input ec-manual-input"
+            type="text"
+            placeholder="C, B, A"
+            aria-label="Orden manual de eliminación"
+          />
+        </span>
+      </div>
+
+      <div class="ec-actions ec-actions-buttons">
+        <button id="btn-solve" class="pda-btn pda-btn-primary" type="button">
+          Resolver
+        </button>
+        <button id="btn-step" class="pda-btn pda-btn-secondary" type="button">
+          Paso a paso
+        </button>
+      </div>
+
+      <div id="step-controls" class="ec-step-controls" hidden>
+        <button id="btn-step-prev" class="pda-btn pda-btn-ghost" type="button">
+          Paso anterior
+        </button>
+        <button id="btn-step-next" class="pda-btn pda-btn-secondary" type="button">
+          Paso siguiente
+        </button>
+        <button id="btn-step-all" class="pda-btn pda-btn-ghost" type="button">
+          Mostrar todo
+        </button>
+        <span id="step-status" class="ec-step-status"></span>
+      </div>
+    </section>
+
+    <section class="pda-panel ec-results" id="ec-results" hidden>
+      <h2 class="pda-section-title">
+        <span class="pda-tag">3]</span> resultado
+      </h2>
+
+      <div class="ec-block">
+        <h3 class="ec-subtitle">Sistema de ecuaciones</h3>
+        <div id="ec-system" class="ec-equation-list"></div>
+        <div id="ec-target" class="ec-target-wrap"></div>
+      </div>
+
+      <div class="ec-block">
+        <h3 class="ec-subtitle">Reglas previas</h3>
+        <div id="ec-rules"></div>
+      </div>
+
+      <div class="ec-block">
+        <h3 class="ec-subtitle">Resolución</h3>
+        <div id="ec-steps"></div>
+      </div>
+
+      <div class="ec-block">
+        <h3 class="ec-subtitle">Resultado</h3>
+        <div id="ec-result"></div>
+      </div>
+
+      <div class="ec-block">
+        <h3 class="ec-subtitle">Notas</h3>
+        <div id="ec-notes"></div>
+      </div>
+
+      <div class="ec-block" id="ec-diagram-block" hidden>
+        <h3 class="ec-subtitle">AEF de entrada</h3>
+        <div id="ec-diagram" class="ec-diagram"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pda-footer">
+    <p>
+      Sistema de ecuaciones de conjuntos → regla de Arden → prop.distrib. →
+      sustitución hacia atrás → L.
+    </p>
+  </footer>
+
+  <div id="modal-root"></div>
+
+  <!-- Librerías de terceros (CDN). cytoscape-edgehandles necesita lodash. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.17.21/lodash.min.js"></script>
+  <script src="https://unpkg.com/cytoscape@3.34.0/dist/cytoscape.min.js"></script>
+  <script src="https://unpkg.com/cytoscape-edgehandles@4.0.1/cytoscape-edgehandles.js"></script>
+
+  <!-- Módulos propios, en orden de dependencia -->
+  <script src="js/automatas-finitos/fa-model.js"></script>
+  <script src="js/automatas-finitos/fa-parser.js"></script>
+  <script src="js/ecuaciones-conjuntos/ec-regex.js"></script>
+  <script src="js/ecuaciones-conjuntos/ec-parser.js"></script>
+  <script src="js/ecuaciones-conjuntos/ec-system.js"></script>
+  <script src="js/compartido/curve-geometry.js"></script>
+  <script src="js/automatas-finitos/fa-graph-model.js"></script>
+  <script src="js/automatas-finitos/fa-graph-editor.js"></script>
+  <script src="js/compartido/svg-automaton.js"></script>
+  <script src="js/ecuaciones-conjuntos/ec-render.js"></script>
+  <script src="js/ecuaciones-conjuntos/ec-main.js"></script>
+</body>
+</html>
