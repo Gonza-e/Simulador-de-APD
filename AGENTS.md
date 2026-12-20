@@ -12,6 +12,7 @@ Web estática en HTML/CSS/JS plano, sin build. Se despliega en GitHub Pages.
 - fa.html + js/automatas-finitos/fa-*.js : conversión AEF-λ → AEFND (3 tablas; diagramas con js/compartido/svg-automaton.js)
 - aefd.html + js/determinizacion-automatas-finitos/{fa-subset,aefd-*}.js, js/automatas-finitos/fa-graph-*.js : AEFND → AEFD con editor gráfico
 - red.html + js/reduccion-maquinas/fsm-*.js : reducción de máquinas de estados finitos (aceptor, Moore, Mealy) con editor gráfico
+- ecuaciones.html + js/ecuaciones-conjuntos/ec-*.js : sistemas de ecuaciones de conjuntos (regla de Arden), desde texto o desde un AEF
 - js/compartido/ : utilidades compartidas (geometría de curvas y dibujo SVG de autómatas)
 - docs/ : algoritmo + ejemplos dorados del apunte SSL3, un archivo por módulo (leer SOLO el del módulo en curso)
 - prompts/ : prompts por etapa (no leer salvo que se pida)
